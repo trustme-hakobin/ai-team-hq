@@ -29,6 +29,7 @@ body[data-theme="night"] .themeSwitch button{color:#a9b8dd}
 .stage img.bg{width:100%;display:block}
 .stage img.bg.night{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 body[data-theme="night"] .stage img.bg.night{opacity:1}
+.towerLight{pointer-events:none;filter:brightness(1.55) saturate(.86);mask-image:radial-gradient(ellipse 10% 16% at 46.4% 10.6%,#000 42%,rgba(0,0,0,.72) 67%,transparent 100%)}
 .sofaDog{position:absolute;left:78%;bottom:21.5%;width:7.6%;pointer-events:none}
 .sofaDog::before{content:"";position:absolute;inset:auto 9% 6%;height:18%;border-radius:50%;background:rgba(12,20,34,.46);filter:blur(4px);transform:rotate(13deg)}
 .sofaDog img{position:relative;display:block;width:100%;height:auto;transition:filter 1.2s ease}
@@ -248,6 +249,7 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
     <div class="scene">
       <img class="bg" src="assets/day.webp" alt="AIチーム本部（昼）">
       <img class="bg night" src="assets/night.webp" alt="AIチーム本部（夜）">
+      <img class="bg night towerLight" src="assets/night.webp" alt="" aria-hidden="true">
       <div class="sofaDog"><img src="assets/sofa-dog.webp" alt="ソファでくつろぐ、ピンクの花飾りをつけた犬"></div>
       <svg class="officeMotion" viewBox="0 0 2096 1184" preserveAspectRatio="none" aria-hidden="true">
         <defs>
