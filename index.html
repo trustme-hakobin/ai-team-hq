@@ -247,6 +247,8 @@ html.headTravel .stage *,html.headTravel .ticker .track{animation-play-state:pau
 #headNeural{overflow:hidden;background:#172740}
 #neuralDeep{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 50%;opacity:.62;transform:scale(1.32);will-change:transform}
 #neuralSpace{position:absolute;inset:0;width:100%;height:100%}
+.neuralFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#headNeural[data-film] #neuralDeep,#headNeural[data-film] #neuralSpace{visibility:hidden}
 #headApproachScene{position:absolute;will-change:transform}
 #headApproachImage{display:block;width:100%;height:100%}
 #headApproachScene .sofaDog::before{display:none}
@@ -441,6 +443,8 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
   <div id="headNeural">
     <img id="neuralDeep" src="assets/neural-depth.webp" alt="">
     <canvas id="neuralSpace"></canvas>
+    <video class="neuralFilm" id="neuralEnter" src="assets/neural-enter.mp4" muted playsinline preload="auto" hidden></video>
+    <video class="neuralFilm" id="neuralExit" src="assets/neural-exit.mp4" muted playsinline preload="auto" hidden></video>
   </div>
 </div>
 
@@ -660,6 +664,8 @@ var travelLens=document.getElementById('headTravelLens');
 var neuralWorld=document.getElementById('headNeural');
 var neuralDeep=document.getElementById('neuralDeep');
 var neuralSpace=document.getElementById('neuralSpace');
+var neuralEnter=document.getElementById('neuralEnter');
+var neuralExit=document.getElementById('neuralExit');
 var neuralCell=new Image();
 neuralCell.src='assets/neural-cell.webp';
 var neuralCells=[
@@ -711,6 +717,12 @@ function rememberHead(event,link){
 function resetTravel(){
   if(!travel)return;
   cancelAnimationFrame(travel.frame);
+  if(travel.film){
+    neuralWorld.removeAttribute('data-film');
+    travel.film.hidden=true;
+    travel.film.pause();
+    travel.film.currentTime=0;
+  }
   travel.animations.forEach(function(animation){animation.cancel()});
   travel=null;
   site.inert=false;
@@ -821,6 +833,28 @@ function flyThroughNeurons(job,clock){
   }
   draw();
 }
+function playNeuralFlight(job,clock){
+  var film=job.reverse?neuralExit:neuralEnter;
+  var needsFallback=film.readyState<2;
+  job.film=film;
+  if(needsFallback)flyThroughNeurons(job,clock);
+  film.play().then(function(){
+    if(travel!==job)return;
+    // A film that arrives during the initial zoom can still take over before the fade.
+    var elapsed=clock.currentTime||0;
+    var handoffLimit=job.duration*(job.reverse ? .06 : .23);
+    if(needsFallback&&elapsed>handoffLimit){
+      film.pause();
+      return;
+    }
+    if(needsFallback&&elapsed>90&&film.seekable.length)film.currentTime=elapsed/1000;
+    cancelAnimationFrame(job.frame);
+    film.hidden=false;
+    neuralWorld.setAttribute('data-film','');
+  },function(){
+    if(travel===job&&!needsFallback)flyThroughNeurons(job,clock);
+  });
+}
 function openPage(){
   resetTravel();
   var a=requestedAgent();
@@ -830,7 +864,7 @@ function openPage(){
     focusPage();
     return;
   }
-  var job={duration:2380,reverse:!a,started:document.timeline.currentTime,animations:[]};
+  var job={duration:3000,reverse:!a,started:document.timeline.currentTime,animations:[]};
   travel=job;
   document.documentElement.classList.add('headTravel');
   travelLens.hidden=false;
@@ -847,7 +881,7 @@ function openPage(){
     {offset:0,opacity:0},{offset:.28,opacity:0,easing:'ease-in-out'},
     {offset:.40,opacity:1},{offset:.81,opacity:1,easing:'ease-in-out'},{offset:1,opacity:0}
   ]);
-  flyThroughNeurons(job,world);
+  playNeuralFlight(job,world);
   if(approachImage.complete&&approachImage.naturalWidth){
     // Neither page needs repainting while the approach or the neural scene covers it.
     travelAnimation(job,site,[
