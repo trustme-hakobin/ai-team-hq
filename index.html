@@ -191,54 +191,95 @@ body[data-theme="night"] .detailCard .inst{background:#16234d}
 body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 .badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;color:#fff}
 .badge.work{background:#2563eb}.badge.done{background:#16a34a}.badge.wait{background:#f59e0b}
-.agentPage{
- --surface:#fff;--surface-subtle:#f1f5fc;--stroke:#d8e4f4;--ink:#0f2040;--muted:#4b627f;--link:#2155a6;
- max-width:1200px;margin:10px auto 0;padding:0 14px;color:var(--ink);
-}
-body[data-theme="night"] .agentPage{--surface:#111c3f;--surface-subtle:#17254c;--stroke:#293c64;--ink:#eef3ff;--muted:#b1c4e0;--link:#a9d8ff}
+body[data-agent]{background:#f3f1ed}
+body[data-agent][data-theme="night"]{background:#10131a}
 body[data-agent] .legend{display:none}
-.agentToolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.agentNav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;padding:3px;border:1px solid var(--stroke);border-radius:12px;background:var(--surface)}
-.agentToolbar a{display:inline-flex;align-items:center;min-height:36px;padding:6px 11px;border:1px solid transparent;border-radius:9px;color:var(--link);font-size:13px;font-weight:750;text-decoration:none}
-.agentToolbar .officeLink{white-space:nowrap;border-color:var(--stroke);background:var(--surface)}
-.agentToolbar a:hover,.agentToolbar a[aria-current="page"]{background:var(--surface-subtle);border-color:var(--stroke)}
-.agentPage a:focus-visible,.spot:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
-.agentHero{
- --signal:hsl(var(--agent-hue) 85% 76%);
- position:relative;isolation:isolate;
- display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);min-height:310px;border-radius:22px;overflow:hidden;
- background:radial-gradient(ellipse at 84% 48%,#1c4073 0%,#101f43 49%,#09152e 100%);
- border:1px solid #36577b;color:#f1f7ff;box-shadow:0 18px 42px rgba(6,20,51,.25);
+.agentPage{
+ --room-paper:#fffefa;--room-base:#eeece6;--room-line:#dedbd2;--room-ink:#242829;--room-muted:#555c5b;
+ max-width:1320px;margin:8px auto 0;padding:0 clamp(14px,3vw,32px);color:var(--room-ink);
 }
-.agentIdentity{position:relative;z-index:1;align-self:center;min-width:0;padding:clamp(20px,4vw,50px)}
-.agentIdentity .badge{margin-bottom:10px}
-.agentIdentity .badge.wait{color:#422506;background:#fbbf24}
-.agentIdentity h2{font-size:clamp(25px,4.3vw,51px);font-weight:900;letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
+body[data-theme="night"] .agentPage{
+ --room-paper:#1c212a;--room-base:#181c25;--room-line:#383f4b;--room-ink:#f4f1e9;--room-muted:#b3bdc9;
+}
+.agentToolbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.agentToolbar .officeLink,.roomPicker summary{
+ display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 15px;border-radius:8px;
+ border:1px solid var(--room-line);background:var(--room-paper);color:var(--room-ink);font-size:14px;font-weight:700;text-decoration:none;
+}
+.roomPicker{position:relative}
+.roomPicker summary{cursor:pointer;list-style:none}
+.roomPicker summary::-webkit-details-marker{display:none}
+.roomPicker summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px)}
+.roomPicker[open] summary::after{transform:rotate(225deg) translate(-2px,-1px)}
+.agentNav{
+ position:absolute;right:0;top:calc(100% + 6px);width:min(255px,calc(100vw - 32px));display:grid;padding:5px;
+ border:1px solid var(--room-line);border-radius:10px;background:var(--room-paper);box-shadow:0 16px 38px #1118;
+}
+.agentNav a{display:block;padding:9px 12px;border-radius:6px;color:var(--room-ink);font-size:14px;text-decoration:none}
+.agentNav a:hover,.agentNav a[aria-current="page"]{background:var(--room-base);font-weight:750}
+.agentPage :is(a,button,summary):focus-visible,.spot:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
+.agentHero{
+ position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(235px,325px);align-items:end;
+ gap:24px;min-height:clamp(378px,46vw,540px);padding:clamp(22px,4vw,48px);overflow:hidden;
+ border:1px solid #ffffff28;border-radius:19px;background:#201d1b;color:#fffaf2;box-shadow:0 18px 38px #18151630;
+}
+.roomArt,.agentHero::before{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.roomArt{object-fit:cover;object-position:center 52%}
+.agentHero::before{
+ z-index:0;pointer-events:none;content:"";
+ background:linear-gradient(90deg,#171615db 0%,#17161578 33%,transparent 69%),
+ linear-gradient(0deg,#141311e8 0%,#17161530 43%,transparent 70%);
+}
+.agentIdentity,.roomNow{position:relative;min-width:0}
+.roomLabel{display:block;margin-bottom:12px;color:var(--room-accent);font-size:14px;font-weight:750;letter-spacing:.11em}
+.agentIdentity h2{
+ font-family:"Yu Mincho","Hiragino Mincho ProN","Noto Serif JP",Georgia,serif;
+ font-size:clamp(33px,5vw,68px);font-weight:650;line-height:1.12;letter-spacing:-.055em;overflow-wrap:anywhere;
+}
 .agentIdentity h2:focus{outline:none}
-.agentRole{color:#c3d7f3;font-size:14px;font-weight:750;margin-top:9px}
-.agentIntro{font-size:14px;line-height:1.8;max-width:42ch;margin-top:16px;color:#dce8f8}
-.agentPortrait{position:relative;isolation:isolate;display:grid;place-items:center;min-height:220px}
-.agentPortrait::after{content:"";position:absolute;pointer-events:none;z-index:-1}
-.agentNeuralField{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:64% 47%;z-index:-1;opacity:.8;mask-image:linear-gradient(90deg,transparent 8%,#000 78%);pointer-events:none}
-.agentPortrait::after{width:min(88%,265px);aspect-ratio:1;border-radius:50%;opacity:.7;background:radial-gradient(circle,var(--signal),#83bfff64 34%,transparent 70%)}
-.agentPortrait img{width:clamp(86px,35%,142px);height:clamp(105px,16vw,188px);object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 10px 30px #050e2799}
-.agentPortrait.ponzuPortrait img{aspect-ratio:1;height:auto;object-fit:contain}
-.agentGrid{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.agentRole{color:#f8ebdf;font-size:14px;font-weight:700;margin-top:9px}
+.agentIntro{font-size:15px;line-height:1.75;max-width:39ch;margin-top:12px;color:#faf0e7}
+.roomIdentityRow{display:flex;align-items:center;gap:14px}
+.roomAvatar{width:52px;height:52px;flex:none;object-fit:cover;object-position:50% 15%;border-radius:12px;background:#f6ecdd;border:1px solid #fff8}
+.roomAvatar.ponzuPortrait{object-position:center}
+.roomNow{
+ border:1px solid #ffffff50;border-top:2px solid var(--room-accent);border-radius:10px;
+ padding:16px 18px;background:#25211eea;box-shadow:0 10px 24px #100b0770;
+}
+.roomNowHeader{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#eadfd3;font-size:13px;font-weight:750}
+.roomStatus{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#dfecdd}
+.roomStatus::before{content:"";width:7px;height:7px;border-radius:50%;background:#93dea0}
+.roomStatus.wait{color:#ffddae}
+.roomStatus.wait::before{background:#ffbb67}
+.agentCurrent{margin-top:9px;font-size:clamp(15px,1.65vw,22px);line-height:1.6;font-weight:750}
+.roomSections{
+ display:flex;gap:4px;flex-wrap:wrap;margin:19px 0 12px;padding:5px;
+ background:var(--room-base);border:1px solid var(--room-line);border-radius:10px;
+}
+.roomSections button{
+ appearance:none;border:1px solid transparent;background:transparent;color:var(--room-ink);border-radius:7px;min-height:40px;
+ padding:7px 15px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+}
+.roomSections button:hover{background:var(--room-paper);border-color:var(--room-line)}
+.agentGrid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:14px;align-items:start}
 .agentColumn{display:grid;gap:14px;min-width:0}
-.agentPanel{background:var(--surface);border:1px solid var(--stroke);border-radius:16px;padding:clamp(16px,2.3vw,24px);box-shadow:0 7px 18px rgba(8,28,67,.07)}
-.agentPanel h3{font-size:15px;font-weight:900;margin-bottom:12px}
-.agentCurrent{font-size:clamp(16px,2.1vw,24px);font-weight:800;line-height:1.65}
-.agentFlow{margin-top:13px;padding:11px 13px;border-radius:10px;background:var(--surface-subtle);font-size:13px;line-height:1.7}
-.agentFlow span{display:inline-block;color:var(--muted);font-weight:800;margin-right:.6em}
+.agentPanel{background:var(--room-paper);border:1px solid var(--room-line);border-radius:13px;padding:clamp(17px,2.5vw,28px);min-width:0}
+.agentPanel h3{font-size:19px;margin-bottom:13px}
+.agentPanel :is(h3,h4)[tabindex]{scroll-margin-top:18px}
+.agentPanel :is(h3,h4)[tabindex]:focus-visible{outline:2px solid #3b82f6;outline-offset:4px}
+.agentPanel h4{font-size:14px;margin:19px 0 8px;color:var(--room-muted)}
+.agentFlow{margin-top:13px;padding:10px 12px;border-radius:7px;background:var(--room-base);font-size:14px;line-height:1.6}
+.agentFlow span{display:block;color:var(--room-muted);font-size:13px;font-weight:750}
 .agentList,.agentLog{padding:0;list-style:none;font-size:14px;line-height:1.65}
-.agentList li,.agentLog li{padding:9px 0;border-top:1px solid var(--stroke)}
+.agentList li,.agentLog li{padding:9px 0;border-top:1px solid var(--room-line)}
 .agentList li:last-child,.agentLog li:last-child{padding-bottom:0}
-.agentLog li{display:grid;grid-template-columns:3.2em 1fr;gap:10px}
-.agentLog .logTime{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:750}
-.agentStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}
-.agentStats div{padding:10px 12px;border-radius:10px;background:var(--surface-subtle);min-width:0}
-.agentStats dt{font-size:12px;color:var(--muted);line-height:1.45}
-.agentStats dd{font-size:clamp(18px,2.2vw,24px);font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.agentLog li{display:grid;grid-template-columns:minmax(40px,3.4em) 1fr;gap:10px}
+.agentLog .logTime{color:var(--room-muted);font-variant-numeric:tabular-nums;font-weight:750}
+.roomApprovalNote{display:block;color:var(--room-muted);font-size:13px}
+.agentStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.agentStats div{padding:10px 12px;border-radius:8px;background:var(--room-base);min-width:0}
+.agentStats dt{font-size:12px;color:var(--room-muted);line-height:1.45}
+.agentStats dd{font-size:clamp(17px,2vw,23px);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 html{scrollbar-gutter:stable}
 html.headTravel{overflow:hidden}
 html.headTravel .stage *,html.headTravel .ticker .track{animation-play-state:paused}
@@ -277,15 +318,14 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
  .detailCard{flex-direction:column}
 }
 @media(max-width:720px){
- .agentToolbar{display:grid}
- .agentToolbar .officeLink{justify-self:start}
- .agentNav{justify-content:flex-start}
- .agentToolbar a{min-height:40px;padding-inline:9px}
  .agentGrid{grid-template-columns:1fr}
- .agentHero{grid-template-columns:minmax(0,1fr) minmax(92px,.42fr);min-height:220px}
- .agentIdentity{padding:19px 0 20px 16px}
- .agentPortrait{overflow:hidden;min-height:0;align-self:stretch}
- .agentPortrait img{width:70%;height:auto;border-radius:10px}
+ .agentHero{grid-template-columns:minmax(0,1fr);align-content:end;min-height:420px;gap:15px;padding:18px}
+ .agentHero::before{background:linear-gradient(0deg,#171615f5 0%,#171615c2 35%,#17161518 79%)}
+ .roomArt{object-position:center top}
+ .agentIntro{margin-top:8px}
+ .roomLabel{margin-bottom:8px}
+ .roomNow{padding:11px 13px}
+ .roomSections button{padding-inline:11px}
  .spot{padding:2px 5px}
  .spot[data-desk="claude"]{--compact-x:13%;--compact-y:39%}
  .spot[data-desk="chatgpt"]{--compact-x:13%;--compact-y:54.5%}
@@ -422,8 +462,11 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
 </div>
 <section class="agentPage" id="agentPage" aria-labelledby="agentName" hidden>
   <div class="agentToolbar">
-    <a class="officeLink" id="officeLink" data-agent-link="" href="./">← 本部に戻る</a>
-    <nav class="agentNav" id="agentNav" aria-label="チームメンバー"></nav>
+    <a class="officeLink" id="officeLink" data-agent-link="" href="./">本部に戻る</a>
+    <details class="roomPicker" id="roomPicker">
+      <summary>部屋を移動</summary>
+      <nav class="agentNav" id="agentNav" aria-label="チームメンバーの部屋"></nav>
+    </details>
   </div>
   <div id="agentContent"></div>
 </section>
@@ -619,40 +662,67 @@ function showDetail(id){
     (flow?'<div class="inst">📨 ぽんずからの指示：'+flow.task+'（'+flow.st+'）</div>':'')+
     '<div class="nums">'+nums+'</div></div>';
 }
+var ROOMS={
+  ponzu:{name:"司令室",accent:"#ffd293"},
+  claude:{name:"編集室",accent:"#ffd4bc"},
+  chatgpt:{name:"企画スタジオ",accent:"#bce8d8"},
+  codex:{name:"開発工房",accent:"#b6ddff"},
+  dot:{name:"見守りデスク",accent:"#ffd198"},
+  duet:{name:"資料制作室",accent:"#cae4ff"},
+  gemini:{name:"リサーチ室",accent:"#edc9ff"},
+  'ponzu-p':{name:"個人の書斎",accent:"#ffd6d9"}
+};
 function renderAgent(a){
+  var room=ROOMS[a.id];
   var flow=agentFlow(a);
   var stats=a.stats.map(function(n){return '<div><dt>'+n[1]+'</dt><dd>'+n[0]+'</dd></div>'}).join('');
   var jobs=a.jobs.map(function(job){return '<li>'+job+'</li>'}).join('');
   var logs=a.logs.map(function(log){return '<li><span class="logTime">'+log[0]+'</span><span>'+log[1]+'</span></li>'}).join('');
   var works=a.works.map(function(work){return '<li>'+work+'</li>'}).join('');
+  var approvals=APPROVALS.filter(function(item){return item.who===a.name}).map(function(item){
+    return '<li>'+item.title+'<span class="roomApprovalNote">'+item.note+'</span></li>';
+  }).join('');
   document.getElementById('officeLink').href=agentUrl('');
+  document.getElementById('roomPicker').open=false;
   var links=AIS.map(function(member){
     var link=document.createElement('a');
     link.dataset.agentLink=member.id;
     link.href=agentUrl(member.id);
-    link.textContent=member.name;
+    link.textContent=member.name+' · '+ROOMS[member.id].name;
     if(member.id===a.id)link.setAttribute('aria-current','page');
     return link;
   });
   document.getElementById('agentNav').replaceChildren(...links);
   document.getElementById('agentContent').innerHTML=
-    '<header class="agentHero" style="--agent-hue:'+a.hue+'">'+
-      '<img class="agentNeuralField" src="assets/neural-depth.webp" alt="">'+
-      '<div class="agentIdentity"><span class="badge '+stClass(a)+'">'+stLabel(a)+'</span>'+
-      '<h2 id="agentName" tabindex="-1">'+a.name+'</h2><p class="agentRole">'+agentRole(a)+'</p><p class="agentIntro">'+a.intro+'</p></div>'+
-      '<div class="agentPortrait'+(isPonzu(a)?' ponzuPortrait':'')+'"><img src="'+agentPortrait(a)+'" alt=""></div>'+
+    '<header class="agentHero" style="--room-accent:'+room.accent+'">'+
+      '<img class="roomArt" src="assets/room-'+a.id+'.webp" decoding="async" alt="">'+
+      '<div class="agentIdentity"><span class="roomLabel">'+room.name+'</span>'+
+        '<div class="roomIdentityRow">'+
+          '<img class="roomAvatar'+(isPonzu(a)?' ponzuPortrait':'')+'" src="'+agentPortrait(a)+'" alt="">'+
+          '<div><h2 id="agentName" tabindex="-1">'+a.name+'</h2><p class="agentRole">'+agentRole(a)+'</p></div>'+
+        '</div><p class="agentIntro">'+a.intro+'</p>'+
+      '</div>'+
+      '<div class="roomNow"><div class="roomNowHeader"><span>いまの作業</span>'+
+        '<span class="roomStatus '+stClass(a)+'">'+stLabel(a)+'</span></div>'+
+        '<p class="agentCurrent">'+a.bubble+'</p></div>'+
     '</header>'+
+    '<nav class="roomSections" aria-label="作業部屋の内容">'+
+      '<button type="button" data-room-target="roomDesk">作業机</button>'+
+      '<button type="button" data-room-target="roomLog">活動ログ</button>'+
+      '<button type="button" data-room-target="roomWorks">成果物</button>'+
+    '</nav>'+
     '<div class="agentGrid">'+
       '<div class="agentColumn">'+
-        '<section class="agentPanel"><h3>いまの作業</h3><p class="agentCurrent">'+a.bubble+'</p>'+
-          (flow?'<div class="agentFlow"><span>'+flow.st+'</span>ぽんずからの指示：'+flow.task+'</div>':'')+
+        '<section class="agentPanel"><h3 id="roomDesk" tabindex="-1">作業机</h3>'+
+          '<h4>担当している仕事</h4><ul class="agentList">'+jobs+'</ul>'+
+          (flow?'<div class="agentFlow"><span>ぽんずからの指示 · '+flow.st+'</span>'+flow.task+'</div>':'')+
+          '<h4>実績</h4><dl class="agentStats">'+stats+'</dl>'+
         '</section>'+
-        '<section class="agentPanel"><h3>活動ログ</h3><ul class="agentLog">'+logs+'</ul></section>'+
+        (approvals?'<section class="agentPanel"><h3>社長室からの確認事項</h3><ul class="agentList">'+approvals+'</ul></section>':'')+
       '</div>'+
       '<div class="agentColumn">'+
-        '<section class="agentPanel"><h3>担当している仕事</h3><ul class="agentList">'+jobs+'</ul></section>'+
-        '<section class="agentPanel"><h3>実績</h3><dl class="agentStats">'+stats+'</dl></section>'+
-        '<section class="agentPanel"><h3>成果物</h3><ul class="agentList">'+works+'</ul></section>'+
+        '<section class="agentPanel"><h3 id="roomLog" tabindex="-1">活動ログ</h3><ul class="agentLog">'+logs+'</ul></section>'+
+        '<section class="agentPanel"><h3 id="roomWorks" tabindex="-1">成果物</h3><ul class="agentList">'+works+'</ul></section>'+
       '</div>'+
     '</div>';
 }
@@ -917,6 +987,13 @@ function openPage(){
   },function(){});
 }
 document.addEventListener('click',function(event){
+  var sectionLink=event.target.closest('button[data-room-target]');
+  if(sectionLink){
+    var heading=document.getElementById(sectionLink.dataset.roomTarget);
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    return;
+  }
   var link=event.target.closest('a[data-agent-link]');
   if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
