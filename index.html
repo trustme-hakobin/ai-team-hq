@@ -82,9 +82,34 @@
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,201,78,.0)}50%{box-shadow:0 0 0 7px rgba(240,201,78,.35)}}
   .intro{font-size:14px; line-height:1.75; background:#fff8ec; border:1px solid #f3e2bb; border-radius:12px; padding:12px 14px; margin-top:14px;}
   footer{text-align:center; color:var(--muted); font-size:12px; padding:0 16px 34px; line-height:1.8;}
+/* ログインゲート */
+#loginGate{position:fixed;inset:0;background:#0f2040;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+#loginGate.hidden{display:none}
+.gate-card{background:#fff;border-radius:20px;padding:36px 30px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.gate-card .g-emoji{font-size:52px}
+.gate-card h2{font-size:22px;color:#0f2040;margin:10px 0 4px}
+.gate-card p{font-size:13px;color:#5b6b82;margin-bottom:20px}
+.gate-card input{width:100%;padding:13px 14px;border:2px solid #dbe4f0;border-radius:12px;font-size:15px;margin-bottom:12px;box-sizing:border-box}
+.gate-card input:focus{outline:none;border-color:#2f6fd0}
+.gate-card button{width:100%;padding:14px;background:#2f6fd0;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+.gate-card button:active{transform:scale(.98)}
+.gate-err{color:#d33;font-size:13px;min-height:18px;margin-top:10px}
+.gate-note{font-size:11px;color:#93a5bd;margin-top:14px}
 </style>
 </head>
 <body>
+<div id="loginGate">
+  <div class="gate-card">
+    <div class="g-emoji">🏢</div>
+    <h2>AIチーム本部</h2>
+    <p>このサイトは関係者限定です。ログインしてください。</p>
+    <input id="loginId" type="text" placeholder="ID" autocomplete="username">
+    <input id="loginPw" type="password" placeholder="パスワード" autocomplete="current-password">
+    <button id="loginBtn">ログイン</button>
+    <div class="gate-err" id="loginErr"></div>
+    <div class="gate-note">AIチーム本部 ― 株式会社Trust Me</div>
+  </div>
+</div>
 <header>
   <h1>🏢 AIチーム本部</h1>
   <p style="font-size:clamp(17px,3vw,23px); font-weight:800;">7つのAIが、24時間はたらく本部。</p>
@@ -249,6 +274,31 @@ function openRoom(id){
 }
 document.getElementById('corpGrid').innerHTML = MEMBERS.filter(m=>m.area==='corp').map(cardHTML).join('');
 document.getElementById('persGrid').innerHTML = MEMBERS.filter(m=>m.area==='pers').map(cardHTML).join('');
+</script>
+<script>
+(function(){
+  var EXPECTED_ID="admin";
+  var EXPECTED_HASH="23bad4c2e174142289fb7aaff91f8e7a0e13326e5114b51283b112efa7332732";
+  var gate=document.getElementById('loginGate');
+  if(sessionStorage.getItem('hq_auth')==='1'){gate.classList.add('hidden');return;}
+  async function sha256(t){
+    var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');
+  }
+  async function tryLogin(){
+    var id=document.getElementById('loginId').value.trim();
+    var pw=document.getElementById('loginPw').value;
+    var h=await sha256(pw);
+    if(id===EXPECTED_ID&&h===EXPECTED_HASH){
+      sessionStorage.setItem('hq_auth','1');
+      gate.classList.add('hidden');
+    }else{
+      document.getElementById('loginErr').textContent='IDまたはパスワードが違います';
+    }
+  }
+  document.getElementById('loginBtn').addEventListener('click',tryLogin);
+  document.getElementById('loginPw').addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin();});
+})();
 </script>
 </body>
 </html>
