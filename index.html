@@ -407,8 +407,10 @@ function showDetail(id){
   var a=null;AIS.forEach(function(x){if(x.id===id)a=x});if(!a)return;
   var flow=null;FLOWS.forEach(function(f){if(f.to.toLowerCase()===id)flow=f});
   var nums=(a.stats||[]).map(function(n){return '<span class="num">'+n[1]+'<b>'+n[0]+'</b></span>'}).join('');
+  var isPonzu=a.id==='ponzu'||a.id==='ponzu-p';
+  var portrait=isPonzu?'assets/ponzu.webp':POSES[a.pose||'base'];
   document.getElementById('detailCard').innerHTML=
-    '<img src="'+POSES[a.pose||'base']+'" alt="'+a.name+'">'+
+    '<img src="'+portrait+'" alt="'+a.name+'">'+
     '<div style="flex:1"><h2>'+a.name+' <span class="badge '+stClass(a)+'">'+stLabel(a)+'</span></h2>'+
     '<div class="role">'+a.role+'（'+(a.area==='corp'?'法人':a.area==='pers'?'個人':'法人・個人')+'）</div>'+
     '<div class="now">'+a.intro+'</div>'+
