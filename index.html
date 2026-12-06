@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AIチーム本部｜7つのAIが、24時間はたらく本部。</title>
+<link rel="preload" as="image" href="assets/neural-cell.webp">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#e9eef7;color:#0f2040;transition:background 1s ease,color 1s ease}
@@ -438,7 +439,7 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
     <div class="sofaDog"><img src="assets/sofa-dog.webp" alt=""></div>
   </div></div>
   <div id="headNeural">
-    <img id="neuralDeep" src="assets/neural-depth.webp" alt="" fetchpriority="low">
+    <img id="neuralDeep" src="assets/neural-depth.webp" alt="">
     <canvas id="neuralSpace"></canvas>
   </div>
 </div>
@@ -757,7 +758,7 @@ function animateApproach(job,agent){
 }
 function flyThroughNeurons(job,clock){
   var context=neuralSpace.getContext('2d');
-  if(!context||!neuralCell.naturalWidth)return;
+  if(!context)return;
   var viewportWidth=travelLens.clientWidth;
   var viewportHeight=travelLens.clientHeight;
   // Cap the raster size so large translucent branches stay inexpensive to draw.
@@ -767,6 +768,12 @@ function flyThroughNeurons(job,clock){
   var span=Math.min(width,height);
   var focal=Math.max(300,Math.min(650,Math.min(viewportWidth,viewportHeight)*.74));
   var degrees=Math.PI/180;
+  // A small vector silhouette keeps the flight visible while the texture is loading.
+  var branches=new Path2D('M0 0Q-7-10-18-14T-28-34M-18-14Q-32-15-43-4M-22-22Q-36-27-39-38M0 0Q11-5 17-17T36-33M17-17Q28-19 43-14M26-25L24-41M0 0Q12 10 24 11T43 27M24 11Q31 6 42 9M0 0Q-8 8-16 16T-25 40M-16 16Q-27 18-40 12M-20 23L-34 32M0 0Q2 16 12 25T14 42');
+  var nucleus=context.createRadialGradient(0,0,0,0,0,10);
+  nucleus.addColorStop(0,'#ecddff');
+  nucleus.addColorStop(.38,'#b18dde');
+  nucleus.addColorStop(1,'#5f88b400');
   function draw(){
     var phase=clock.effect.getComputedTiming().progress;
     context.clearRect(0,0,width,height);
@@ -797,7 +804,16 @@ function flyThroughNeurons(job,clock){
         var sin=Math.sin(rotation);
         context.setTransform(cos,sin,-sin,cos,screenX,screenY);
         context.globalAlpha=Math.min(1,(depth-140)/220);
-        context.drawImage(neuralCell,-radius,-radius,2*radius,2*radius);
+        if(neuralCell.naturalWidth){
+          context.drawImage(neuralCell,-radius,-radius,2*radius,2*radius);
+        }else{
+          context.scale(radius/46,radius/46);
+          context.strokeStyle='#83bcd3';
+          context.lineWidth=.8;
+          context.stroke(branches);
+          context.fillStyle=nucleus;
+          context.fillRect(-10,-10,20,20);
+        }
       });
       context.resetTransform();
     }
@@ -809,7 +825,7 @@ function openPage(){
   resetTravel();
   var a=requestedAgent();
   var previousAgent=visibleAgent;
-  if(Boolean(a)===Boolean(previousAgent)||!neuralWorld.animate||!neuralDeep.naturalWidth||!neuralCell.naturalWidth||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(Boolean(a)===Boolean(previousAgent)||!neuralWorld.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
     displayPage(a);
     focusPage();
     return;
@@ -873,12 +889,6 @@ document.addEventListener('click',function(event){
   openPage();
 });
 window.addEventListener('popstate',openPage);
-window.addEventListener('resize',function(){
-  if(!travel)return;
-  resetTravel();
-  displayPage(requestedAgent());
-  focusPage();
-});
 function tick(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n};
   document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
