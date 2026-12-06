@@ -244,12 +244,8 @@ html.headTravel .stage *,html.headTravel .ticker .track{animation-play-state:pau
 #headTravelLens{position:fixed;inset:0 auto 0 0;width:100vw;z-index:20;touch-action:none;contain:strict}
 #headNeural,#headApproach{position:absolute;inset:0;opacity:0;will-change:opacity}
 #headNeural{overflow:hidden;background:#172740}
-#headNeural img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
-#neuralDeep{transform-origin:54% 48%}
-#neuralNear{transform-origin:50% 50%}
-@media(max-aspect-ratio:1/1){
- #headNeural #neuralNear{inset:13% -8%;width:116%;height:74%;object-fit:contain}
-}
+#neuralDeep{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 50%;opacity:.62;transform:scale(1.32);will-change:transform}
+#neuralSpace{position:absolute;inset:0;width:100%;height:100%}
 #headApproachScene{position:absolute;will-change:transform}
 #headApproachImage{display:block;width:100%;height:100%}
 #headApproachScene .sofaDog::before{display:none}
@@ -443,7 +439,7 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
   </div></div>
   <div id="headNeural">
     <img id="neuralDeep" src="assets/neural-depth.webp" alt="" fetchpriority="low">
-    <img id="neuralNear" src="assets/neural-foreground.webp" alt="" fetchpriority="low">
+    <canvas id="neuralSpace"></canvas>
   </div>
 </div>
 
@@ -662,7 +658,15 @@ var scene=document.querySelector('.scene');
 var travelLens=document.getElementById('headTravelLens');
 var neuralWorld=document.getElementById('headNeural');
 var neuralDeep=document.getElementById('neuralDeep');
-var neuralNear=document.getElementById('neuralNear');
+var neuralSpace=document.getElementById('neuralSpace');
+var neuralCell=new Image();
+neuralCell.src='assets/neural-cell.webp';
+var neuralCells=[
+  [-36,-22,-235,54,-18],[39,18,-390,63,106],[-33,30,-620,55,240],
+  [38,-27,-840,57,46],[-27,-30,-1040,56,184],[39,23,-1240,58,109],
+  [-43,20,-1470,71,-35],[29,-36,-1650,62,224],[-37,-21,-1840,64,52],
+  [43,19,-2010,71,-70],[-28,32,-2200,59,128],[30,-25,-2410,63,262]
+].reverse();
 var approachLayer=document.getElementById('headApproach');
 var approachScene=document.getElementById('headApproachScene');
 var approachImage=document.getElementById('headApproachImage');
@@ -673,7 +677,7 @@ var visibleAgent=null;
 var lastHead=null;
 var travel=null;
 history.scrollRestoration='manual';
-[neuralDeep,neuralNear,...scene.querySelectorAll('img.bg')].forEach(function(image){
+[neuralDeep,neuralCell,...scene.querySelectorAll('img.bg')].forEach(function(image){
   if(image.decode)image.decode().catch(function(){});
 });
 
@@ -705,6 +709,7 @@ function rememberHead(event,link){
 }
 function resetTravel(){
   if(!travel)return;
+  cancelAnimationFrame(travel.frame);
   travel.animations.forEach(function(animation){animation.cancel()});
   travel=null;
   site.inert=false;
@@ -747,42 +752,86 @@ function animateApproach(job,agent){
   ]);
   travelAnimation(job,approachLayer,[
     {offset:0,opacity:0,easing:'ease-out'},{offset:.055,opacity:1},
-    {offset:.44,opacity:1},{offset:.46,opacity:0},{offset:1,opacity:0}
+    {offset:.40,opacity:1},{offset:.42,opacity:0},{offset:1,opacity:0}
   ]);
+}
+function flyThroughNeurons(job,clock){
+  var context=neuralSpace.getContext('2d');
+  if(!context||!neuralCell.naturalWidth)return;
+  var viewportWidth=travelLens.clientWidth;
+  var viewportHeight=travelLens.clientHeight;
+  // Cap the raster size so large translucent branches stay inexpensive to draw.
+  var density=Math.min(1,960/Math.max(viewportWidth,viewportHeight));
+  var width=neuralSpace.width=Math.round(viewportWidth*density);
+  var height=neuralSpace.height=Math.round(viewportHeight*density);
+  var span=Math.min(width,height);
+  var focal=Math.max(300,Math.min(650,Math.min(viewportWidth,viewportHeight)*.74));
+  var degrees=Math.PI/180;
+  function draw(){
+    var phase=clock.effect.getComputedTiming().progress;
+    context.clearRect(0,0,width,height);
+    if(phase!==null&&phase>=.28&&phase<1){
+      var advance=Math.max(0,Math.min(1,(phase-.22)/.72));
+      var distance=-620+2800*advance*advance*(3-2*advance);
+      var turn=Math.sin(advance*Math.PI*2);
+      var bank=-5*turn*degrees;
+      var bankCos=Math.cos(bank);
+      var bankSin=Math.sin(bank);
+      var cameraX=turn*width*.12;
+      var cameraY=Math.sin(advance*Math.PI*3)*height*.07;
+      // Project from far to near so foreground branches overlap the cells behind them.
+      neuralCells.forEach(function(cell){
+        var [x,y,z,size,tilt]=cell;
+        var depth=focal-z-distance;
+        if(depth<140)return;
+        var scale=focal/depth;
+        var cellX=(x*width/100-cameraX)*scale;
+        var cellY=(y*height/100-cameraY)*scale;
+        var screenX=width/2+cellX*bankCos-cellY*bankSin;
+        var screenY=height/2+cellX*bankSin+cellY*bankCos;
+        var radius=size*span*scale/200;
+        var bounds=radius*Math.SQRT2;
+        if(screenX+bounds<0||screenX-bounds>width||screenY+bounds<0||screenY-bounds>height)return;
+        var rotation=tilt*degrees+bank;
+        var cos=Math.cos(rotation);
+        var sin=Math.sin(rotation);
+        context.setTransform(cos,sin,-sin,cos,screenX,screenY);
+        context.globalAlpha=Math.min(1,(depth-140)/220);
+        context.drawImage(neuralCell,-radius,-radius,2*radius,2*radius);
+      });
+      context.resetTransform();
+    }
+    job.frame=requestAnimationFrame(draw);
+  }
+  draw();
 }
 function openPage(){
   resetTravel();
   var a=requestedAgent();
   var previousAgent=visibleAgent;
-  if(Boolean(a)===Boolean(previousAgent)||!neuralWorld.animate||!neuralDeep.complete||!neuralDeep.naturalWidth||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(Boolean(a)===Boolean(previousAgent)||!neuralWorld.animate||!neuralDeep.naturalWidth||!neuralCell.naturalWidth||matchMedia('(prefers-reduced-motion: reduce)').matches){
     displayPage(a);
     focusPage();
     return;
   }
-  var job={duration:1900,reverse:!a,started:document.timeline.currentTime,animations:[]};
+  var job={duration:2380,reverse:!a,started:document.timeline.currentTime,animations:[]};
   travel=job;
   document.documentElement.classList.add('headTravel');
   travelLens.hidden=false;
   site.inert=true;
   if(a)animateApproach(job,a);
 
-  // Transform the decoded images on separate layers so the browser can composite the flight.
+  // Move a camera through fixed depths. Nearby cells leave the frame before distant ones.
   travelAnimation(job,neuralDeep,[
-    {transform:'translate3d(-1%,1%,0) scale(1.03)'},
-    {offset:.55,transform:'translate3d(1%,-1%,0) scale(1.25)'},
-    {transform:'translate3d(3%,-2%,0) scale(1.6)'}
-  ],{easing:'cubic-bezier(.36,.08,.24,1)'});
-  travelAnimation(job,neuralNear,[
-    {offset:0,opacity:0,transform:'translate3d(0,2%,0) scale(.91)'},
-    {offset:.43,opacity:0,transform:'translate3d(0,0,0) scale(1.00)',easing:'ease-out'},
-    {offset:.60,opacity:.94,transform:'translate3d(-3%,1%,0) scale(1.18)',easing:'ease-in-out'},
-    {offset:.81,opacity:.19,transform:'translate3d(-7%,0,0) scale(1.86)'},
-    {offset:1,opacity:0,transform:'translate3d(-9%,-2%,0) scale(2.24)'}
-  ]);
+    {transform:'translate3d(-1%,1%,0) scale(1.32)'},
+    {offset:.57,transform:'translate3d(4%,-2%,0) scale(1.32)'},
+    {transform:'translate3d(0,3%,0) scale(1.32)'}
+  ],{easing:'ease-in-out'});
   var world=travelAnimation(job,neuralWorld,[
     {offset:0,opacity:0},{offset:.28,opacity:0,easing:'ease-in-out'},
-    {offset:.43,opacity:1},{offset:.74,opacity:1,easing:'ease-in-out'},{offset:1,opacity:0}
+    {offset:.40,opacity:1},{offset:.81,opacity:1,easing:'ease-in-out'},{offset:1,opacity:0}
   ]);
+  flyThroughNeurons(job,world);
   if(approachImage.complete&&approachImage.naturalWidth){
     // Neither page needs repainting while the approach or the neural scene covers it.
     travelAnimation(job,site,[
