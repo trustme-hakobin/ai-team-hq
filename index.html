@@ -47,9 +47,14 @@ header .desc{margin:10px auto 0;max-width:640px;font-size:12.5px;line-height:1.7
 .area-title .tag{font-size:11px;color:#fff;padding:3px 10px;border-radius:999px}
 .tag.corp{background:#2f6fd0}.tag.pers{background:#e07b2a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-bottom:20px}
-.card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(15,32,64,.08);padding:14px 12px 12px;cursor:pointer;transition:transform .15s;position:relative;text-align:center}
+.card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(15,32,64,.08);padding:14px 12px 12px;cursor:pointer;transition:transform .15s;position:relative;text-align:center;display:flex;flex-direction:column}
+.cstats{margin-top:auto}
+.log2{columns:2;column-gap:26px}
+@media(max-width:640px){.log2{columns:1}}
 .card:hover{transform:translateY(-3px)}
-.card.wide{grid-column:1/-1;display:flex;text-align:left;gap:16px;align-items:center}
+.card.wide{grid-column:1/-1;display:flex;flex-direction:column;text-align:left;gap:6px;align-items:stretch}
+.wrow{display:flex;gap:16px;align-items:center;width:100%}
+@media(max-width:640px){.wrow{flex-direction:column;text-align:center}}
 @media(max-width:640px){.card.wide{flex-direction:column;text-align:center}}
 .bubble{position:relative;background:#f2f7ff;border:1.5px solid #c9dcf5;border-radius:14px;padding:8px 10px;font-size:12.5px;font-weight:700;color:#17457c;min-height:38px;display:flex;align-items:center;justify-content:center;line-height:1.45}
 .bubble::after{content:"";position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#c9dcf5;border-bottom:0}
@@ -88,11 +93,19 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
 .modal .mstats .n{font-weight:800;font-size:15px}
 .modal .mstats .l{font-size:10px;color:#5b6b82}
 .close{margin-top:18px;width:100%;padding:13px;background:#0f2040;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+
+.flowRow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.flowChip{display:inline-flex;align-items:center;gap:6px;background:#eef4ff;border:1px solid #c9dcff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#1d4ed8}
+.flowChip .arr{display:inline-block;animation:arrMove 1.2s ease-in-out infinite;color:#2563eb;font-weight:900}
+@keyframes arrMove{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+.flowChip .st{font-size:11px;padding:1px 8px;border-radius:999px;background:#dcfce7;color:#15803d}
+.flowChip .st.wait{background:#fef3c7;color:#b45309}
+#logPanel .logs{columns:2;column-gap:28px}
+.aiCard{display:flex;flex-direction:column}
+.aiCard .stats{margin-top:auto}
 </style>
 </head>
 <body>
-
-</div>
 <header>
   <div class="clock" id="clock">--:--</div>
   <div class="live">LIVE</div>
@@ -133,10 +146,6 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
         <div class="flow-item"><div class="f1">Indeed応募への対応</div><div class="f2">Duet 集計 ✓ → Dot 返信文 ✓ → <b>社長 承認待ち</b></div></div>
         <div class="flow-item"><div class="f1">AIチーム本部サイト</div><div class="f2">Claude 文章 ✓ → ChatGPT 設計 ✓ → <b>ぽんず 実装中</b></div></div>
       </div>
-      <div class="panel">
-        <h3>📜 本部の動き（活動ログ）</h3>
-        <div class="log" id="feedLog"></div>
-      </div>
     </div>
     <div>
       <div class="grid" id="gridTop" style="margin-bottom:6px"></div>
@@ -144,10 +153,15 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
       <div class="grid" id="gridCorp"></div>
       <div class="area-title"><span class="tag pers">個人</span> 鍋島個人の仕事</div>
       <div class="grid" id="gridPers"></div>
+      <div class="panel" style="margin-top:4px">
+        <h3>📜 本部の動き（活動ログ）</h3>
+        <div class="log log2" id="feedLog"></div>
+      </div>
+
     </div>
   </div>
 </div>
-<div class="panel" style="margin-top:14px">
+<div class="wrap" style="padding-top:2px"><div class="panel">
 <div class="pTitle">🔗 アドレス一覧</div>
 <div style="font-size:13px;line-height:2">
 <b>メールアドレス</b><br>
@@ -165,7 +179,7 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
 ・Codex<br><a href="https://chatgpt.com/codex/cloud" target="_blank" rel="noopener">https://chatgpt.com/codex/cloud</a><br>
 ・Gemini<br><a href="https://gemini.google.com" target="_blank" rel="noopener">https://gemini.google.com</a>
 </div>
-</div>
+</div></div>
 <footer>
   AIチーム本部 ― 司令塔：ぽんず（Muse）<br>
   本サイトはAIチーム（ぽんず・Claude・ChatGPT・Dot・Duet・Codex・Gemini）が作成・運用しています。<br>
@@ -240,6 +254,14 @@ var AIS=[
   logs:[["08:48","前日の食事まとめを配信"],["08:19","勉強クエストに72問を追加"]],
   works:["月次レポート（11月分）"]}
 ];
+var FLOWS=[
+ {to:"Claude",task:"サイトの紹介文を作成",st:"完了"},
+ {to:"ChatGPT",task:"サイトのUI設計を相談",st:"完了"},
+ {to:"Gemini",task:"競合と事例を調査",st:"完了"},
+ {to:"Duet",task:"公開前チェックを作成",st:"完了"},
+ {to:"Codex",task:"HAKOBINの改修を進行",st:"実行中"},
+ {to:"Dot",task:"Indeed返信文を用意",st:"承認待ち",wait:1}
+];
 var FEED=[
  ["17:31","ChatGPTにサイトUIの設計を相談中"],
  ["16:52","Duetが公開前チェックリストを作成"],
@@ -263,7 +285,8 @@ function cardHTML(a){
    '<span class="badge '+a.status+'">'+a.badge+'</span>'+
    '<div class="cstats">'+stats+'</div>';
   if(a.area==='both'){
-    return '<div style="flex:1"><div class="bubble">'+a.bubble+' '+dots+'</div></div>'+charaImg(a)+'<div style="flex:1">'+text+'</div>';
+    var flows=FLOWS.map(function(f){return '<span class="flowChip">ぽんず <span class="arr">→</span> '+f.to+'：'+f.task+' <span class="st'+(f.wait?' wait':'')+'">'+f.st+'</span></span>'}).join('');
+    return '<div class="wrow"><div style="flex:1"><div class="bubble">'+a.bubble+' '+dots+'</div></div>'+charaImg(a)+'<div style="flex:1">'+text+'</div></div><div class="flowRow">'+flows+'</div>';
   }
   return '<div class="bubble">'+a.bubble+' '+dots+'</div>'+charaImg(a)+text;
 }
@@ -284,6 +307,7 @@ function openRoom(a){
   m.innerHTML='<div class="mhead">'+charaImg(a,'')+'<div><h2>'+a.name+' の部屋</h2><div class="mrole">'+a.role+' ／ '+a.badge+'</div></div></div>'+
    '<div class="intro">'+a.intro+'</div>'+
    '<h4>💬 今やっていること</h4><ul><li>'+a.bubble+'</li></ul>'+
+   (function(){var f=null;FLOWS.forEach(function(x){if(x.to===a.name)f=x});return f?'<h4>📨 ぽんずからの指示</h4><ul><li>'+f.task+'（'+f.st+'）</li></ul>':''})()+
    '<h4>📌 担当の仕事</h4><ul>'+a.jobs.map(function(j){return '<li>'+j+'</li>'}).join('')+'</ul>'+
    '<h4>📊 数字</h4><div class="mstats">'+a.stats.map(function(s){return '<div><div class="n">'+s[0]+'</div><div class="l">'+s[1]+'</div></div>'}).join('')+'</div>'+
    '<h4>🕐 最近の動き</h4><ul>'+a.logs.map(function(l){return '<li>'+l[0]+'　'+l[1]+'</li>'}).join('')+'</ul>'+
