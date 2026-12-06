@@ -341,6 +341,24 @@ body[data-theme="night"] .agentPage{
 .roomDemoTrack span{display:block;width:100%;height:100%;background:#3b69ab;transform:scaleX(0);transform-origin:left}
 .agentHero[data-room-stage="done"] .roomDemoTrack span{background:#35905d}
 .agentHero:not([data-room-demo="playing"]) .roomDemoTrack{visibility:hidden}
+.roomGuide{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.roomGuidePointer{position:absolute;top:0;left:0;opacity:0;filter:drop-shadow(0 2px 3px #10254265)}
+.roomGuideArrow{
+ display:block;position:relative;width:16px;height:19px;background:#fff;
+ clip-path:polygon(0 0,100% 54%,55% 63%,74% 92%,48% 100%,33% 71%,0 87%);
+}
+.roomGuideArrow::after{
+ content:"";position:absolute;inset:2px;background:#255dc2;
+ clip-path:inherit;
+}
+.roomGuideName{
+ position:absolute;top:15px;left:13px;padding:2px 5px;border:1px solid #ffffff95;border-radius:4px;
+ background:#255dc2;color:#fff;white-space:nowrap;font-size:11px;font-weight:750;
+}
+.roomGuideRipple{
+ position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border:2px solid #3979e0;
+ border-radius:50%;opacity:0;
+}
 .agentHero[data-room-demo="playing"] .roomDemoView[data-selected]{animation:roomCardIn .27s ease-out both}
 .agentHero[data-room-demo="playing"] .roomDemoView[data-selected] :is(.roomTaskCards,.agentLog,.roomDemoMetrics) > *{
  animation:roomCardIn .42s ease-out both;
@@ -459,6 +477,7 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
  .agentHero[data-room-demo="playing"][data-room-stage="activity"] .roomPose.review,
  .agentHero[data-room-celebrate] .roomPose.celebration{animation:none}
  .roomDemoActions [data-room-autoplay]{display:none}
+ .roomGuide{display:none}
 }
 </style>
 </head>
@@ -791,10 +810,10 @@ var ROOMS={
   'ponzu-p':{name:"個人の書斎",accent:"#ffd6d9"}
 };
 var ROOM_STAGES=[
-  {id:'desk',label:'担当',phase:'担当を確認',duration:2350},
-  {id:'activity',label:'活動',phase:'活動を分析中',duration:2550},
-  {id:'results',label:'成果',phase:'実績と成果物を整理',duration:2650},
-  {id:'done',label:'まとめ',phase:'確認完了',duration:3000}
+  {id:'desk',label:'担当',phase:'担当を確認',duration:3550,targets:'.roomTaskCards li'},
+  {id:'activity',label:'活動',phase:'活動を分析中',duration:3600,targets:'.agentLog li,.agentFlow'},
+  {id:'results',label:'成果',phase:'実績と成果物を整理',duration:4050,targets:'.roomDemoMetrics div,.agentList li'},
+  {id:'done',label:'まとめ',phase:'確認完了',duration:3200,targets:'.roomDemoMetrics div'}
 ];
 function roomStageView(id,body){
   return '<div class="roomDemoView" data-room-view="'+id+'"'+
@@ -864,6 +883,11 @@ function renderAgent(a){
             '<div class="roomDemoTrack" aria-hidden="true"><span></span></div>'+
           '</div>'+
         '</div>'+
+        '<div class="roomGuide" aria-hidden="true">'+
+          '<div class="roomGuidePointer"><span class="roomGuideArrow"></span>'+
+            '<span class="roomGuideName">'+(isPonzu(a)?'ぽんず':a.name)+'</span></div>'+
+          '<div class="roomGuideRipples"></div>'+
+        '</div>'+
       '</section>'+
       '<div class="roomConfetti" aria-hidden="true"></div>'+
     '</header>'+
@@ -916,6 +940,7 @@ var lastHead=null;
 var travel=null;
 var roomDemoTimer;
 var roomDemoProgress;
+var roomGuideAnimations=[];
 var roomAutoplayPaused=false;
 var reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 history.scrollRestoration='manual';
@@ -948,11 +973,74 @@ function stopRoomDemo(){
   }
   var hero=agentPage.querySelector('.agentHero');
   if(hero){
+    clearRoomGuide(hero);
     delete hero.dataset.roomDemo;
     delete hero.dataset.roomCelebrate;
     hero.querySelector('[data-room-autoplay]').textContent='自動再生';
     hero.querySelector('.roomConfetti').replaceChildren();
   }
+}
+function clearRoomGuide(hero){
+  roomGuideAnimations.forEach(function(animation){animation.cancel()});
+  roomGuideAnimations=[];
+  hero.querySelector('.roomGuideRipples').replaceChildren();
+}
+function animateRoomGuide(hero,stage,nextStage,start){
+  clearRoomGuide(hero);
+  var guide=hero.querySelector('.roomGuide');
+  var pointer=guide.querySelector('.roomGuidePointer');
+  var ripples=guide.querySelector('.roomGuideRipples');
+  var panel=guide.getBoundingClientRect();
+  var view=hero.querySelector('[data-room-view][data-selected]');
+  var items=[...view.querySelectorAll(stage.targets)].slice(0,4);
+  var nextTab=hero.querySelector('[data-room-stage-link="'+nextStage.id+'"]');
+  var labelWidth=pointer.querySelector('.roomGuideName').offsetWidth;
+  var maxX=panel.width-labelWidth-19;
+  var maxY=panel.height-34;
+  var stops=[...items,nextTab].map(function(element){
+    var rect=element.getBoundingClientRect();
+    return {element:element,point:{
+      x:Math.max(8,Math.min(rect.left+Math.min(22,rect.width*.5)-panel.left,maxX)),
+      y:Math.max(8,Math.min(rect.top+rect.height*.56-panel.top,maxY))
+    }};
+  });
+  var tabStop=stops.pop();
+  var frames=[];
+  function frame(point,time,opacity,easing){
+    frames.push({transform:'translate3d('+point.x+'px,'+point.y+'px,0)',
+      offset:time/stage.duration,opacity:opacity,easing:easing||'linear'});
+  }
+  function stopAt(target,depart,arrive){
+    var point=target.point;
+    frame(start,depart,1,'cubic-bezier(.25,.65,.3,1)');
+    frame(point,arrive,1);
+    var ripple=document.createElement('span');
+    ripple.className='roomGuideRipple';
+    ripple.style.left=point.x+'px';
+    ripple.style.top=point.y+'px';
+    ripples.append(ripple);
+    roomGuideAnimations.push(ripple.animate([
+      {transform:'scale(.35)',opacity:.9},{transform:'scale(1.45)',opacity:0}
+    ],{duration:460,delay:arrive,easing:'ease-out'}));
+    roomGuideAnimations.push(target.element.animate([
+      {boxShadow:'inset 0 0 0 0 #3979e000'},
+      {offset:.25,boxShadow:'inset 0 0 0 2px #3979e0'},
+      {boxShadow:'inset 0 0 0 0 #3979e000'}
+    ],{duration:560,delay:arrive,easing:'ease-out'}));
+    start=point;
+  }
+  var entering=!start;
+  start=start?{x:Math.min(start.x,maxX),y:Math.min(start.y,maxY)}:{x:panel.width*.56,y:panel.height*.13};
+  frame(start,0,entering?0:1);
+  var step=(stage.duration-1100)/Math.max(stops.length,1);
+  stops.forEach(function(item,index){
+    var depart=180+index*step;
+    stopAt(item,depart,depart+Math.min(410,step*.68));
+  });
+  stopAt(tabStop,stage.duration-770,stage.duration-260);
+  frame(start,stage.duration,1);
+  roomGuideAnimations.push(pointer.animate(frames,{duration:stage.duration,fill:'both'}));
+  return start;
 }
 function setRoomStage(hero,stage,phase){
   hero.dataset.roomStage=stage.id;
@@ -1006,20 +1094,24 @@ function playRoomDemo(replayRequested,resumeStage){
   hero.querySelector('[data-room-autoplay]').textContent='一時停止';
   var progress=hero.querySelector('.roomDemoTrack span');
   var canCelebrate=!resumeStage;
+  var pointerPosition;
   function showStage(index){
     var stage=ROOM_STAGES[index];
+    var nextIndex=(index+1)%ROOM_STAGES.length;
+    var nextStage=ROOM_STAGES[nextIndex];
     delete hero.dataset.roomCelebrate;
     setRoomStage(hero,stage,stage.phase);
     if(roomDemoProgress)roomDemoProgress.cancel();
     roomDemoProgress=progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{
       duration:stage.duration,fill:'forwards'
     });
+    pointerPosition=animateRoomGuide(hero,stage,nextStage,pointerPosition);
     if(stage===lastStage&&canCelebrate){
       canCelebrate=false;
       hero.dataset.roomCelebrate='';
       if(!document.hidden)celebrateRoomDemo(hero);
     }
-    roomDemoTimer=setTimeout(function(){showStage((index+1)%ROOM_STAGES.length)},stage.duration);
+    roomDemoTimer=setTimeout(function(){showStage(nextIndex)},stage.duration);
   }
   var selected=ROOM_STAGES.findIndex(function(stage){return stage.id===hero.dataset.roomStage});
   showStage(resumeStage?Math.max(0,selected):0);
