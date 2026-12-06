@@ -37,22 +37,77 @@ body[data-theme="night"] .stage img.bg.night{opacity:1}
 @keyframes routeFlow{from{stroke-dashoffset:26}to{stroke-dashoffset:-74}}
 @keyframes routeWait{50%{opacity:.22}}
 .ponzuBadge{position:absolute;left:46%;top:12%;translate:-50% -50%;z-index:3;width:clamp(34px,6.2%,88px);aspect-ratio:1;border-radius:50%;border:2px solid #bcecff;box-shadow:0 6px 16px rgba(8,26,63,.5),0 0 15px rgba(56,189,248,.65);background:#fcfaf6;object-fit:cover;pointer-events:none}
-.ov{position:absolute;z-index:3;transform:perspective(850px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transform-style:preserve-3d;animation:panelFloat 7s ease-in-out infinite;animation-delay:var(--float-delay,0s);color:#dff2ff}
-.ov::before,.ov::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none}
-.ov::before{transform:translateZ(-25px);background:#132e50;box-shadow:0 30px 34px -7px rgba(6,18,48,.6),0 17px 18px -8px rgba(6,18,48,.4)}
-.ov::after{transform:translateZ(-12px);background:linear-gradient(150deg,#5c9fc9,#214c74 55%,#3f7fa7);border:1px solid #6facce;box-shadow:0 0 0 2px #2a5277}
+.ov{position:absolute;z-index:3;color:#dff2ff}
 .ovFace{position:relative;padding:clamp(9px,1.05vw,16px) clamp(10px,1.2vw,18px);border:1px solid #86cbef;border-radius:14px;background:linear-gradient(155deg,#233f64,#122744 42%,#0b1c37);box-shadow:0 0 16px rgba(56,189,248,.28),inset 0 1px 0 rgba(223,246,255,.3),inset 0 0 22px rgba(56,189,248,.12)}
 body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f3c 48%,#09142b);box-shadow:0 0 20px rgba(56,189,248,.38),inset 0 1px 0 rgba(223,246,255,.26),inset 0 0 22px rgba(56,189,248,.16)}
-@keyframes panelFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
+@media(width > 900px){
+ .ov{--depth:clamp(30px,3.3vw,48px)}
+ /* The cast shadow stays on the scene as the panel floats above it. */
+ .ov::before{
+  content:"";
+  position:absolute;
+  inset:auto 9% -12px;
+  height:22%;
+  border-radius:50%;
+  transform:translateX(var(--shadow-x,10px));
+  box-shadow:0 10px 16px 7px rgba(3,10,26,.68),0 21px 30px 9px rgba(3,10,26,.45);
+  background:rgba(3,10,26,.68);
+  filter:blur(6px);
+  pointer-events:none;
+ }
+ .ovFace{
+  border-radius:7px;
+  transform:perspective(650px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style:preserve-3d;
+  animation:panelFloat 7s ease-in-out infinite var(--float-delay,0s);
+ }
+ /* Fold the visible side and cap back from the front face into the scene. */
+ .ovFace::before,.ovFace::after{
+  content:"";
+  position:absolute;
+  border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(119,186,224,.36);
+  pointer-events:none;
+ }
+ .ovFace::before{
+  inset:1px auto 1px -1px;
+  width:var(--depth);
+  transform-origin:left center;
+  transform:rotateY(90deg);
+  background:linear-gradient(to right,#60a7ce,#31638d 30%,#102743);
+ }
+ :is(#ovTR,#ovBC) .ovFace::before{
+  left:auto;
+  right:-1px;
+  transform-origin:right center;
+  transform:rotateY(-90deg);
+  background:linear-gradient(to left,#60a7ce,#31638d 30%,#102743);
+ }
+ .ovFace::after{
+  inset:-1px 1px auto;
+  height:var(--depth);
+  transform-origin:center top;
+  transform:rotateX(-90deg);
+  background:linear-gradient(to bottom,#78bbdd,#457a9e 30%,#162e4c);
+ }
+ :is(#ovBL,#ovBC) .ovFace::after{
+  top:auto;
+  bottom:-1px;
+  transform-origin:center bottom;
+  transform:rotateX(90deg);
+  background:linear-gradient(to top,#5b9ac2,#315a82 28%,#142a46);
+ }
+}
+@keyframes panelFloat{0%,100%{translate:0 0}50%{translate:0 -9px}}
 .ov h4{font-size:clamp(10px,1.05vw,15px);font-weight:900;margin-bottom:.35em;color:#a5e3ff;text-shadow:0 0 8px rgba(56,189,248,.6)}
 .ov .r{font-size:clamp(9px,.92vw,13.5px);font-weight:700;line-height:1.5;color:#dff2ff;display:flex;justify-content:space-between;gap:6px}
 .ov .r b{font-variant-numeric:tabular-nums;color:#fff}
 .ov .big{font-size:clamp(15px,2vw,30px);font-weight:900;color:#fff;line-height:1.15;text-shadow:0 0 10px rgba(56,189,248,.5)}
 .ov .small{font-size:clamp(8.5px,.85vw,12.5px);font-weight:700;color:#9fc6ee;line-height:1.5}
-#ovTL{left:2%;top:3.5%;width:17.5%;--tilt-x:-15deg;--tilt-y:20deg}
-#ovTR{right:2%;top:3.5%;width:17.5%;--tilt-x:-15deg;--tilt-y:-20deg;--float-delay:-1.9s}
-#ovBL{left:2%;top:63%;width:16.5%;--tilt-x:15deg;--tilt-y:19deg;--float-delay:-3.6s}
-#ovBC{inset:auto 0 3.5%;width:max(345px,37%);margin-inline:auto;--tilt-x:16deg;--tilt-y:0deg;--float-delay:-5.1s}
+#ovTL{left:2.4%;top:6.7%;width:19%;--tilt-x:-27deg;--tilt-y:34deg}
+#ovTR{right:2.4%;top:6.7%;width:19%;--tilt-x:-28deg;--tilt-y:-35deg;--shadow-x:-10px;--float-delay:-1.9s}
+#ovBL{left:3%;top:61%;width:18%;--tilt-x:27deg;--tilt-y:32deg;--float-delay:-3.6s}
+#ovBC{inset:auto 0 8.5%;width:max(355px,41%);margin-inline:auto;--tilt-x:33deg;--tilt-y:-17deg;--shadow-x:-6px;--float-delay:-5.1s}
 #apprList{display:grid;gap:4px}
 #ovBC .r{justify-content:flex-start}
 #ovBC .r .who{color:#7dd3fc;font-weight:900;flex:none}
@@ -97,13 +152,17 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
 @media(901px <= width <= 1250px){
+ #ovBC{width:max(390px,41%)}
+ .ovFace{padding-block:8px}
+ .ov h4{font-size:clamp(11px,1.05vw,15px)}
+ .ov .r{font-size:clamp(10px,.92vw,13.5px)}
+ .ov .small{font-size:clamp(9px,.85vw,12.5px)}
  .spot{padding:3px 6px}
- .spot[data-desk="claude"]{--compact-y:34.5%}
- .spot[data-desk="chatgpt"]{--compact-x:11.5%;--compact-y:44%}
+ .spot[data-desk="claude"]{--compact-y:36.5%}
+ .spot[data-desk="chatgpt"]{--compact-x:11.5%;--compact-y:46%}
 }
 @media(max-width:900px){
- .ov:is(#ovTL,#ovTR,#ovBL,#ovBC){position:static;width:auto;margin:8px 10px;transform:none;animation:none}
- .ov::before,.ov::after{display:none}
+ .ov:is(#ovTL,#ovTR,#ovBL,#ovBC){position:static;width:auto;margin:8px 10px}
  .spot .st{display:none}
  .detailCard{flex-direction:column}
 }
@@ -118,7 +177,7 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
  .spot[data-desk="ponzu-p"]{--compact-x:72%;--compact-y:62%}
 }
 @media(prefers-reduced-motion:reduce){
- .ov,.routeFlow,.routeWait{animation:none}
+ .ovFace,.routeFlow,.routeWait{animation:none}
  .routeFlow{display:none}
 }
 </style>
