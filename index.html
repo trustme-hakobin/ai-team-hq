@@ -264,7 +264,7 @@ body[data-theme="night"] .agentPage{
 .agentHero[data-room-demo="playing"][data-room-stage="activity"] .roomPose.review{
  transform-origin:center bottom;animation:roomInspect 1.6s ease-in-out both;
 }
-.agentHero[data-room-demo="done"] .roomPose.celebration{animation:roomCelebrate .58s ease-out both}
+.agentHero[data-room-celebrate] .roomPose.celebration{animation:roomCelebrate .58s ease-out both}
 @keyframes roomInspect{0%,100%{transform:rotate(0)}45%{transform:rotate(-3deg)}}
 @keyframes roomCelebrate{0%,100%{transform:translateY(0)}38%{transform:translateY(-7%) rotate(3deg)}}
 .roomPaw{position:absolute;inset:0;visibility:hidden;pointer-events:none}
@@ -328,20 +328,19 @@ body[data-theme="night"] .agentPage{
  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;
  margin-top:14px;padding-top:10px;border-top:1px solid #c9d8ed;
 }
-.roomDemoLine{display:flex;align-items:center;gap:6px;color:#435b7d;font-size:13px}
+.roomDemoLine{display:flex;align-items:center;gap:6px;color:#435b7d;font-size:13px;white-space:nowrap}
 .roomDemoPhase{padding:2px 7px;border-radius:5px;background:#e1eafa;color:#234573;white-space:nowrap}
 .roomDemoCount{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.agentHero[data-room-demo="done"] .roomDemoPhase{background:#e1f4e5;color:#22613a}
+.agentHero[data-room-stage="done"] .roomDemoPhase{background:#e1f4e5;color:#22613a}
+.roomDemoActions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 .roomDemo button{
  appearance:none;border:1px solid #bccce3;border-radius:6px;padding:6px 9px;background:#fff;color:#214b7e;
  font:inherit;font-size:13px;font-weight:700;cursor:pointer;
 }
-.roomDemo button[aria-disabled="true"]{opacity:.65;cursor:default}
 .roomDemoTrack{grid-column:1/-1;height:3px;margin-top:2px;border-radius:2px;overflow:hidden;background:#dbe5f5}
-.roomDemoTrack::after{content:"";display:block;width:100%;height:100%;background:#3b69ab;transform:scaleX(0);transform-origin:left}
-.agentHero[data-room-demo="playing"] .roomDemoTrack::after{animation:roomDemoFill var(--room-demo-duration) linear both}
-.agentHero[data-room-demo="done"] .roomDemoTrack::after{background:#35905d;transform:scaleX(1)}
-@keyframes roomDemoFill{to{transform:scaleX(1)}}
+.roomDemoTrack span{display:block;width:100%;height:100%;background:#3b69ab;transform:scaleX(0);transform-origin:left}
+.agentHero[data-room-stage="done"] .roomDemoTrack span{background:#35905d}
+.agentHero:not([data-room-demo="playing"]) .roomDemoTrack{visibility:hidden}
 .agentHero[data-room-demo="playing"] .roomDemoView[data-selected]{animation:roomCardIn .27s ease-out both}
 .agentHero[data-room-demo="playing"] .roomDemoView[data-selected] :is(.roomTaskCards,.agentLog,.roomDemoMetrics) > *{
  animation:roomCardIn .42s ease-out both;
@@ -443,9 +442,8 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
  .roomTaskCards{grid-template-columns:minmax(0,1fr)}
  .roomTaskCards li{padding:6px 9px}
 }
-@media(max-width:420px){
+@media(max-width:1000px){
  .roomDemo{grid-template-columns:minmax(0,1fr)}
- .roomDemo button{justify-self:end}
 }
 @media(max-width:380px){
  .spot[data-desk="duet"]{--compact-x:29%;--compact-y:23%}
@@ -458,9 +456,9 @@ body[data-theme="night"] #headApproachScene .sofaDog img{filter:none;opacity:.72
  .agentHero[data-room-demo="playing"] .roomPaw img,
  .agentHero[data-room-demo="playing"] .roomDemoView[data-selected],
  .agentHero[data-room-demo="playing"] .roomDemoView[data-selected] :is(.roomTaskCards,.agentLog,.roomDemoMetrics) > *,
- .agentHero[data-room-demo="playing"] .roomDemoTrack::after,
  .agentHero[data-room-demo="playing"][data-room-stage="activity"] .roomPose.review,
- .agentHero[data-room-demo="done"] .roomPose.celebration{animation:none}
+ .agentHero[data-room-celebrate] .roomPose.celebration{animation:none}
+ .roomDemoActions [data-room-autoplay]{display:none}
 }
 </style>
 </head>
@@ -796,7 +794,7 @@ var ROOM_STAGES=[
   {id:'desk',label:'担当',phase:'担当を確認',duration:2350},
   {id:'activity',label:'活動',phase:'活動を分析中',duration:2550},
   {id:'results',label:'成果',phase:'実績と成果物を整理',duration:2650},
-  {id:'done',label:'まとめ',phase:'確認完了',duration:0}
+  {id:'done',label:'まとめ',phase:'確認完了',duration:3000}
 ];
 function roomStageView(id,body){
   return '<div class="roomDemoView" data-room-view="'+id+'"'+
@@ -861,7 +859,9 @@ function renderAgent(a){
           '</div>'+
           '<div class="roomDemo"><p class="roomDemoLine">作業デモ <strong class="roomDemoPhase">待機</strong>'+
             '<span class="roomDemoCount">1 / '+ROOM_STAGES.length+'</span></p>'+
-            '<button type="button" data-room-replay>演出を再生</button><div class="roomDemoTrack" aria-hidden="true"></div>'+
+            '<div class="roomDemoActions"><button type="button" data-room-autoplay>自動再生</button>'+
+              '<button type="button" data-room-replay>最初から再生</button></div>'+
+            '<div class="roomDemoTrack" aria-hidden="true"><span></span></div>'+
           '</div>'+
         '</div>'+
       '</section>'+
@@ -915,6 +915,8 @@ var visibleAgent=null;
 var lastHead=null;
 var travel=null;
 var roomDemoTimer;
+var roomDemoProgress;
+var roomAutoplayPaused=false;
 var reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 history.scrollRestoration='manual';
 [neuralDeep,neuralCell,...scene.querySelectorAll('img.bg')].forEach(function(image){
@@ -940,10 +942,15 @@ function focusPage(){
 }
 function stopRoomDemo(){
   clearTimeout(roomDemoTimer);
+  if(roomDemoProgress){
+    roomDemoProgress.cancel();
+    roomDemoProgress=null;
+  }
   var hero=agentPage.querySelector('.agentHero');
   if(hero){
     delete hero.dataset.roomDemo;
-    hero.querySelector('[data-room-replay]').removeAttribute('aria-disabled');
+    delete hero.dataset.roomCelebrate;
+    hero.querySelector('[data-room-autoplay]').textContent='自動再生';
     hero.querySelector('.roomConfetti').replaceChildren();
   }
 }
@@ -983,36 +990,39 @@ function celebrateRoomDemo(hero){
     ],{duration:1050+Math.random()*420,delay:i*11}).finished.then(piece.remove.bind(piece),function(){});
   }
 }
-function playRoomDemo(replayRequested){
+function playRoomDemo(replayRequested,resumeStage){
   if(!visibleAgent||travel)return;
   var hero=agentPage.querySelector('.agentHero');
-  if(hero.dataset.roomDemo==='playing')return;
-  var replay=hero.querySelector('[data-room-replay]');
+  if(roomAutoplayPaused&&!replayRequested&&!resumeStage)return;
   var lastStage=ROOM_STAGES[ROOM_STAGES.length-1];
   if(reducedMotion.matches||!hero.animate){
     if(replayRequested){
-      hero.dataset.roomDemo='done';
       setRoomStage(hero,lastStage,lastStage.phase);
     }
     return;
   }
-  hero.querySelector('.roomConfetti').replaceChildren();
-  var duration=ROOM_STAGES.reduce(function(total,stage){return total+stage.duration},0);
-  hero.style.setProperty('--room-demo-duration',duration+'ms');
+  stopRoomDemo();
   hero.dataset.roomDemo='playing';
-  replay.setAttribute('aria-disabled','true');
+  hero.querySelector('[data-room-autoplay]').textContent='一時停止';
+  var progress=hero.querySelector('.roomDemoTrack span');
+  var canCelebrate=!resumeStage;
   function showStage(index){
     var stage=ROOM_STAGES[index];
+    delete hero.dataset.roomCelebrate;
     setRoomStage(hero,stage,stage.phase);
-    if(stage===lastStage){
-      hero.dataset.roomDemo='done';
-      replay.removeAttribute('aria-disabled');
-      if(!reducedMotion.matches)celebrateRoomDemo(hero);
-      return;
+    if(roomDemoProgress)roomDemoProgress.cancel();
+    roomDemoProgress=progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{
+      duration:stage.duration,fill:'forwards'
+    });
+    if(stage===lastStage&&canCelebrate){
+      canCelebrate=false;
+      hero.dataset.roomCelebrate='';
+      if(!document.hidden)celebrateRoomDemo(hero);
     }
-    roomDemoTimer=setTimeout(function(){showStage(index+1)},stage.duration);
+    roomDemoTimer=setTimeout(function(){showStage((index+1)%ROOM_STAGES.length)},stage.duration);
   }
-  showStage(0);
+  var selected=ROOM_STAGES.findIndex(function(stage){return stage.id===hero.dataset.roomStage});
+  showStage(resumeStage?Math.max(0,selected):0);
 }
 function rememberHead(event,link){
   var id=link.dataset.agentLink;
@@ -1229,7 +1239,15 @@ function openPage(){
   },function(){});
 }
 document.addEventListener('click',function(event){
+  var autoplay=event.target.closest('button[data-room-autoplay]');
+  if(autoplay){
+    roomAutoplayPaused=autoplay.closest('.agentHero').dataset.roomDemo==='playing';
+    if(roomAutoplayPaused)stopRoomDemo();
+    else playRoomDemo(false,true);
+    return;
+  }
   if(event.target.closest('button[data-room-replay]')){
+    roomAutoplayPaused=false;
     playRoomDemo(true);
     return;
   }
@@ -1260,6 +1278,9 @@ document.addEventListener('click',function(event){
   openPage();
 });
 window.addEventListener('popstate',openPage);
+reducedMotion.addEventListener('change',function(){
+  if(reducedMotion.matches)stopRoomDemo();
+});
 function tick(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n};
   document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
