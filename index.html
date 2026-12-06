@@ -107,10 +107,10 @@ body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f
 .ov .r b{font-variant-numeric:tabular-nums;color:#fff}
 .ov .big{font-size:clamp(15px,2vw,30px);font-weight:900;color:#fff;line-height:1.15;text-shadow:0 0 10px rgba(56,189,248,.5)}
 .ov .small{font-size:clamp(8.5px,.85vw,12.5px);font-weight:700;color:#9fc6ee;line-height:1.5}
-#ovTL{left:2.4%;top:6.7%;width:19%;--tilt-x:-27deg;--tilt-y:34deg}
-#ovTR{right:2.4%;top:6.7%;width:19%;--tilt-x:-28deg;--tilt-y:-35deg;--shadow-x:-10px;--float-delay:-1.9s}
-#ovBL{left:3%;top:61%;width:18%;--tilt-x:27deg;--tilt-y:32deg;--float-delay:-3.6s}
-#ovBC{inset:auto 0 8.5%;width:max(355px,41%);margin-inline:auto;--tilt-x:33deg;--tilt-y:-17deg;--shadow-x:-6px;--float-delay:-5.1s}
+#ovTL{left:2.4%;top:6.7%;width:19%;--tilt-x:-14deg;--tilt-y:20deg}
+#ovTR{right:2.4%;top:6.7%;width:19%;--tilt-x:-14deg;--tilt-y:-20deg;--shadow-x:-10px;--float-delay:-1.9s}
+#ovBL{left:3%;top:61%;width:18%;--tilt-x:15deg;--tilt-y:19deg;--float-delay:-3.6s}
+#ovBC{inset:auto 0 8.5%;width:max(355px,41%);margin-inline:auto;--tilt-x:18deg;--tilt-y:-10deg;--shadow-x:-6px;--float-delay:-5.1s}
 #apprList{display:grid;gap:4px}
 #ovBC .r{justify-content:flex-start}
 #ovBC .r .who{color:#7dd3fc;font-weight:900;flex:none}
@@ -155,6 +155,7 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
 @media(width > 1250px){
+ .spot[data-desk="duet"]{--compact-x:27.5%}
  .spot[data-desk="claude"]{--compact-y:33%}
 }
 @media(901px <= width <= 1250px){
