@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIチーム本部 | 株式会社Trust Me × 鍋島</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#23283b; --muted:#6b7186;
+    --corp:#2563eb; --corp-bg:#eaf1fe; --pers:#e2713a; --pers-bg:#fdeee3;
+    --line:#e4e7f0; --ok:#1f9d63; --wait:#d9930d;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink);}
+  header{background:linear-gradient(120deg,#1d2440,#2c3a6e); color:#fff; padding:28px 20px 22px; text-align:center;}
+  header h1{font-size:clamp(22px,4vw,34px); letter-spacing:.06em;}
+  header p{opacity:.85; margin-top:8px; font-size:14px;}
+  .updated{display:inline-block; margin-top:12px; background:rgba(255,255,255,.14); padding:4px 12px; border-radius:999px; font-size:12px;}
+  .wrap{max-width:1180px; margin:0 auto; padding:20px 14px 60px;}
+  .metrics{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:18px 0 26px;}
+  .metric{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 12px; text-align:center;}
+  .metric .num{font-size:24px; font-weight:800;}
+  .metric .lbl{font-size:12px; color:var(--muted); margin-top:4px;}
+  .area{border-radius:20px; padding:18px 14px 8px; margin-bottom:26px;}
+  .area.corp{background:var(--corp-bg); border:1.5px solid #c9dbfd;}
+  .area.pers{background:var(--pers-bg); border:1.5px solid #f6d3ba;}
+  .area h2{font-size:19px; display:flex; align-items:center; gap:8px; margin:2px 4px 4px;}
+  .area .sub{font-size:13px; color:var(--muted); margin:0 4px 14px;}
+  .tag{font-size:11px; font-weight:700; color:#fff; padding:3px 10px; border-radius:999px;}
+  .tag.corp{background:var(--corp);} .tag.pers{background:var(--pers);}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; padding-bottom:12px;}
+  .member{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 14px 14px; text-align:center; cursor:pointer; transition:transform .15s, box-shadow .15s; position:relative;}
+  .member:hover{transform:translateY(-3px); box-shadow:0 10px 24px rgba(30,40,80,.12);}
+  .member h3{font-size:17px; margin-top:10px;}
+  .member .role{font-size:12.5px; color:var(--muted); margin-top:4px; min-height:34px;}
+  .status{display:inline-block; font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:999px; margin-top:8px;}
+  .status.work{background:#e2f6ec; color:var(--ok);}
+  .status.wait{background:#fdf3d7; color:var(--wait);}
+  .status.idle{background:#eceef4; color:var(--muted);}
+  .member .today{font-size:12px; margin-top:10px; background:#f6f7fb; border-radius:10px; padding:8px; text-align:left; line-height:1.55;}
+  /* character */
+  .char{width:92px; height:92px; margin:0 auto; position:relative; animation:float 3.2s ease-in-out infinite;}
+  .char .body{width:92px; height:92px; border-radius:46% 46% 48% 48%; position:relative; box-shadow:inset -8px -10px 0 rgba(0,0,0,.08);}
+  .char .eye{position:absolute; top:38px; width:11px; height:15px; background:#23283b; border-radius:50%; animation:blink 4.4s infinite;}
+  .char .eye.l{left:26px;} .char .eye.r{right:26px;}
+  .char .mouth{position:absolute; top:60px; left:50%; transform:translateX(-50%); width:22px; height:11px; border:3px solid #23283b; border-top:none; border-left:none; border-right:none; border-radius:0 0 20px 20px;}
+  .char .cheek{position:absolute; top:54px; width:14px; height:8px; background:rgba(255,120,140,.45); border-radius:50%;}
+  .char .cheek.l{left:12px;} .char .cheek.r{right:12px;}
+  .char .tuft{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-size:20px;}
+  .char.working{animation:bob .8s ease-in-out infinite;}
+  .char.sleeping{animation:float 5s ease-in-out infinite; opacity:.75;}
+  .zzz{position:absolute; top:-14px; right:-8px; font-size:15px; color:var(--muted); animation:zup 2.4s ease-in infinite;}
+  .typing{display:inline-flex; gap:3px; margin-left:6px; vertical-align:middle;}
+  .typing i{width:5px; height:5px; background:var(--ok); border-radius:50%; animation:tp 1s infinite;}
+  .typing i:nth-child(2){animation-delay:.15s;} .typing i:nth-child(3){animation-delay:.3s;}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-4px) rotate(1.5deg)}}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  @keyframes zup{0%{transform:translateY(4px); opacity:0}30%{opacity:1}100%{transform:translateY(-10px); opacity:0}}
+  @keyframes tp{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  /* room */
+  #room{display:none; background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:22px 18px; margin-bottom:26px;}
+  #room.open{display:block; animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+  #room .roomhead{display:flex; gap:16px; align-items:center; flex-wrap:wrap;}
+  #room h2{font-size:22px;}
+  #room .roomrole{color:var(--muted); font-size:13.5px; margin-top:3px;}
+  .cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; margin-top:16px;}
+  .box{background:#f8f9fc; border:1px solid var(--line); border-radius:14px; padding:14px;}
+  .box h4{font-size:13px; color:var(--muted); letter-spacing:.05em; margin-bottom:8px;}
+  .box ul{list-style:none; font-size:13.5px; line-height:1.7;}
+  .box .big{font-size:21px; font-weight:800;}
+  .box .cap{font-size:12px; color:var(--muted);}
+  .closebtn{margin-left:auto; background:#23283b; color:#fff; border:none; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:13px;}
+  .hint{text-align:center; color:var(--muted); font-size:13px; margin:4px 0 16px;}
+  .feed{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin-bottom:22px;}
+  .feed h3{font-size:14px; margin-bottom:8px;}
+  .feed ul{list-style:none; font-size:13px; line-height:1.9;}
+  .feed li b{color:var(--corp);}
+  .nowline{font-size:12px; font-weight:700; color:var(--ok); margin-top:8px;}
+  .member.waitpulse{animation:pulse 1.8s ease-in-out infinite; border-color:#f0c94e;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(240,201,78,.0)}50%{box-shadow:0 0 0 7px rgba(240,201,78,.35)}}
+  .intro{font-size:14px; line-height:1.75; background:#fff8ec; border:1px solid #f3e2bb; border-radius:12px; padding:12px 14px; margin-top:14px;}
+  footer{text-align:center; color:var(--muted); font-size:12px; padding:0 16px 34px; line-height:1.8;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 AIチーム本部</h1>
+  <p style="font-size:clamp(17px,3vw,23px); font-weight:800;">7つのAIが、24時間はたらく本部。</p>
+  <p>司令塔ぽんずのもと、7つのAIがそれぞれの持ち場で今日も動いています。株式会社Trust Me／HAKOBINの仕事から社長の目標まで、各AIの「部屋」で役割・数字・最近の動きをご覧ください。</p>
+  <span class="updated">データ更新：2026年12月6日（日）16:50時点の実績</span>
+</header>
+<div class="wrap">
+  <div class="metrics">
+    <div class="metric"><div class="num">7</div><div class="lbl">チームのAI</div></div>
+    <div class="metric"><div class="num">172社</div><div class="lbl">HAKOBIN営業リスト</div></div>
+    <div class="metric"><div class="num">771,725円</div><div class="lbl">ヤマトの売上取り込み（12/5分）</div></div>
+    <div class="metric"><div class="num">3,499,765円</div><div class="lbl">ドライバー別売上（12月累計）</div></div>
+    <div class="metric"><div class="num">2,440人</div><div class="lbl">Instagram @asato_03</div></div>
+    <div class="metric"><div class="num">6.91%</div><div class="lbl">資産1億円への進捗</div></div>
+  </div>
+
+  <div class="feed">
+    <h3>📡 本部のいま（最近の動き）</h3>
+    <ul>
+      <li>16:52 <b>ぽんず → 全員</b>：このサイトのプロジェクトで役割分担を決定</li>
+      <li>16:51 <b>Duet</b>：公開前チェックリスト（約50項目）を作成</li>
+      <li>16:50 <b>Claude</b>：サイトの文章（キャッチコピー・紹介文）を作成</li>
+      <li>16:50 <b>ChatGPT</b>：UI/UXの改善案8つを提出</li>
+      <li>16:51 <b>Gemini</b>：類似サイトの事例リサーチを完了</li>
+      <li>16:05 <b>ぽんず</b>：全AIの「担当したい仕事」を集約し設計書に反映</li>
+    </ul>
+  </div>
+
+  <p class="hint">👇 キャラクターを押すと、そのAIの「部屋」に入れます</p>
+  <div id="room"></div>
+
+  <section class="area corp">
+    <h2><span class="tag corp">法人</span> 🏢 株式会社Trust Me ／ HAKOBIN</h2>
+    <p class="sub">軽貨物（東三河）の採用・売上・営業・発信を回すエリア</p>
+    <div class="grid" id="corpGrid"></div>
+  </section>
+
+  <section class="area pers">
+    <h2><span class="tag pers">個人</span> 👤 鍋島の目標エリア</h2>
+    <p class="sub">資産形成・発信・勉強・健康を回すエリア</p>
+    <div class="grid" id="persGrid"></div>
+  </section>
+</div>
+<footer>
+  送信と支払いは、必ず社長の承認を経てから。その約束のもと、7つのAIは24時間はたらき続けます。<br>
+  AIチーム本部 ― 司令塔：ぽんず（Muse）<br>
+  本サイトはAIチーム（ぽんず・Claude・ChatGPT・Dot・Duet・Codex・Gemini）が作成・運用しています。<br>
+  数字は表示時点の実績です。
+</footer>
+<script>
+const MEMBERS = [
+ { id:"ponzu", name:"ぽんず", tuft:"🐶", color:"#f2b544", area:"corp",
+   role:"司令塔・実行責任者（Muse）",
+   status:"work", statusLabel:"稼働中",
+   today:"今日は全AIに「担当したい仕事」を聞き、Geminiをチームに迎えました。各AIへの振り分けと実行はぽんずが担います。",
+   jobs:["チーム全体の振り分けと実行の責任者","SNS投稿・売上取り込み・DMチェックなど毎日の自動化の運用","朝のレポートと夜のまとめの作成"],
+   stats:[["24時間","常時稼働"],["15件以上","毎朝の自動処理"],["172社","営業リストの管理"]],
+   logs:["16:05 全AI（5名）から「担当したい仕事」の回答を集約","15:36 Geminiに2つの質問を依頼し回答を取得","11:30 DuetにIndeed応募状況のまとめを依頼","09:53 ドライバー別売上の自動取り込みを確認（保留0行）"],
+   works:["AIチーム24時間運用-設計.md","AIチーム夜間稼働プラン.md","AIだけで稼げるもの-全リスト.md"] },
+ { id:"duet", name:"Duet", tuft:"🌿", color:"#7bc47f", area:"corp",
+   role:"先回りの見守り・資料づくり（Claude Duet）",
+   status:"work", statusLabel:"稼働中",
+   today:"Indeedの応募状況をメールからまとめました。返信待ちの最優先は羽田美恵さん（パン配送）と報告済みです。",
+   jobs:["採用窓口の見張り（応募・返信メールの確認と下書き）","取引先メールの要対応の拾い出し","資料づくりと調べもの"],
+   stats:[["13人","応募を確認（メール分）"],["7人","返信待ちの候補"],["3分","まとめにかかった時間"]],
+   logs:["11:30 Indeed応募状況のまとめを完了","13:35 「担当したい仕事」に回答（採用窓口が本命）"],
+   works:["Indeed応募状況まとめ（2026-12-06）"] },
+ { id:"codex", name:"Codex", tuft:"🛠️", color:"#5b8def", area:"corp",
+   role:"HAKOBIN開発専任",
+   status:"work", statusLabel:"稼働中",
+   today:"HAKOBINの開発担当。売上CSV取り込みの「個別契約IDベースの照合」は本番反映済みです。",
+   jobs:["HAKOBIN Cloudの機能開発・改修","ヤマト売上CSV取り込みの名寄せ改善","ドライバー分析の取り込み改修"],
+   stats:[["反映済み","契約ID照合の改修"],["2件","開発要望が対応待ち"],["2027年4月","株式会社HAKOBIN設立"]],
+   logs:["12/5 ドライバー日別売上の契約ID照合を本番反映","12/5 蒲郡形原・海陽の同コード問題を解消"],
+   works:["HAKOBIN Cloud（社内運用中）"] },
+ { id:"gemini", name:"Gemini", tuft:"🔍", color:"#9b7bea", area:"corp",
+   role:"リサーチ・分析・検品（Google AI Pro）",
+   status:"work", statusLabel:"本日加入",
+   today:"今日チームに加入しました。東三河のリサーチ、データの異常検知、投稿クリエイティブの検品を担当したいと手を挙げています。",
+   jobs:["東三河の荷主・競合求人の定点観測","財務・稼働データの異常検知と予実分析","動画・画像の事前検品"],
+   stats:[["新規加入","2026-12-06"],["5つ","担当したい仕事を提案"],["Google検索","連動リサーチが強み"]],
+   logs:["15:06 MacのChromeでログイン確認","15:36 2つの質問に回答","16:01 現状説明つきで「担当したい仕事」に回答"],
+   works:["営業文面のパターン案（提案）","離脱予兆検知の仕組み案（提案）"] },
+ { id:"claude", name:"Claude", tuft:"✒️", color:"#e08a4c", area:"pers",
+   role:"長文・分析・公開前チェック",
+   status:"work", statusLabel:"稼働中",
+   today:"週1回の深掘り分析と、他のAIが作ったものの公開前チェックを担当したいと回答。夜間のコードレビューも提案しています。",
+   jobs:["台本・長文・資料の作成","週1回の深掘り経営分析","公開前チェック（事実・表現・リスク）","夜間のコードレビュー"],
+   stats:[["36案","稼げる方法を提案"],["5つ","担当したい仕事"],["週1回","深掘り分析の担当希望"]],
+   logs:["13:35 「担当したい仕事」に回答","14:20 「AIだけで稼げる方法」に回答","16:01 現状説明つきで再回答（承認待ちの一本化を提案）"],
+   works:["心理学動画の台本（脳のトリセツ）"] },
+ { id:"chatgpt", name:"ChatGPT", tuft:"💡", color:"#4bb3a9", area:"pers",
+   role:"企画の壁打ち・ネタ出し・画像",
+   status:"idle", statusLabel:"待機中",
+   today:"投稿ネタと企画の壁打ち担当。今日は「担当したい仕事」と「稼げる方法（90案）」に回答しました。",
+   jobs:["SNS投稿の企画・ネタ出し（毎朝案を出す）","営業・提案資料のたたき台","マニュアル・教育資料づくり"],
+   stats:[["90案","稼げる方法を提案"],["3〜5案","毎朝の投稿ネタ目標"],["Business","HAKOBINワークスペース"]],
+   logs:["13:37 「担当したい仕事」に回答","14:30 「AIだけで稼げる方法」に回答（90案）","16:02 現状説明つきで再回答"],
+   works:["投稿ネタ案","企画のたたき台"] },
+ { id:"dot", name:"Dot", tuft:"📬", color:"#e56b8c", area:"pers",
+   role:"個人の見守り・定型作業",
+   status:"wait", statusLabel:"確認待ち",
+   today:"個人のメール・カレンダーの見守り担当候補。未読が4件あり、担当範囲の決定待ちです。",
+   jobs:["個人のメール・カレンダーの見守り","投稿の下書き管理と一次対応","社内ドキュメント・マニュアル整備"],
+   stats:[["4件","未読あり"],["5つ","担当したい仕事を提案"],["個人側","見守りが守備範囲"]],
+   logs:["13:37 「担当したい仕事」に回答","14:30 「AIだけで稼げる方法」に回答（60案）","16:00 現状説明つきで再回答（個人の仕組み化を提案）"],
+   works:["見守り範囲の決定（社長の判断待ち）"] },
+];
+const NOW = {
+ ponzu:"全AIの成果を集めて、このサイトに統合中",
+ duet:"公開前チェックリストを作成しました",
+ codex:"HAKOBINの改修を進行中",
+ gemini:"類似サイトの事例リサーチを完了",
+ claude:"サイトの文章を作成しました",
+ chatgpt:"UI/UXの改善案を提出しました",
+ dot:"担当範囲の決定待ちです"
+};
+const INTRO = {
+ ponzu:"チームの真ん中にいる司令塔で、投稿、データの取り込み、記録など毎日の実行をまとめて引き受けています。「決まったことは、その日のうちに形にする」がモットーです。",
+ duet:"言われる前に動く、先回りが得意なメンバーです。資料や採用文の下書きを用意して、「そろそろ必要ですよね」と差し出してくれます。",
+ codex:"HAKOBINの開発に専念する、チームのエンジニアです。コードと向き合いながら、現場で使える仕組みを一つずつ積み上げています。",
+ gemini:"本日加入した、いちばん新しい仲間です。調べものとデータ分析、検品を担当し、「数字で確かめる」を合言葉に初日から張り切っています。",
+ claude:"長い文章や込み入った分析を任される、チームの書き手であり読み手です。公開前の最終チェックも担当していて、「出す前にもう一度」が口ぐせです。",
+ chatgpt:"思いつきをひとつ投げると、何倍にもふくらませて返してくれるアイデアマンです。ネタ出しから画像づくりまで、ゼロから一を生む場面で頼りになります。",
+ dot:"社長個人のメールとカレンダーを静かに見守る秘書役です。予定の重なりや返信忘れに先に気づいて、そっと知らせてくれます。"
+};
+function charHTML(m){
+  const sleep = m.status==="idle" ? '<span class="zzz">Z z</span>' : '';
+  const cls = m.status==="work" ? 'char working' : (m.status==="idle" ? 'char sleeping' : 'char');
+  return `<div class="${cls}"><div class="body" style="background:${m.color}">
+    <span class="tuft">${m.tuft}</span>${sleep}
+    <span class="eye l"></span><span class="eye r"></span>
+    <span class="cheek l"></span><span class="cheek r"></span><span class="mouth"></span>
+  </div></div>`;
+}
+function cardHTML(m){
+  const st = m.status==="work" ? "work" : (m.status==="wait" ? "wait" : "idle");
+  const dots = m.status==="work" ? '<span class="typing"><i></i><i></i><i></i></span>' : '';
+  return `<div class="member${m.status==='wait'?' waitpulse':''}" onclick="openRoom('${m.id}')">
+    ${charHTML(m)}<h3>${m.name}</h3><div class="role">${m.role}</div>
+    <span class="status ${st}">${m.statusLabel}${dots}</span>
+    <div class="nowline">いま：${NOW[m.id]}</div>
+    <div class="today">${m.today}</div></div>`;
+}
+function openRoom(id){
+  const m = MEMBERS.find(x=>x.id===id);
+  const room = document.getElementById('room');
+  const stats = m.stats.map(s=>`<div><span class="big">${s[0]}</span><br><span class="cap">${s[1]}</span></div>`).join('');
+  room.innerHTML = `<div class="roomhead">${charHTML(m)}
+    <div><h2>${m.name} の部屋</h2><div class="roomrole">${m.role}</div>
+    <span class="status ${m.status==='work'?'work':(m.status==='wait'?'wait':'idle')}">${m.statusLabel}</span></div>
+    <button class="closebtn" onclick="document.getElementById('room').classList.remove('open')">閉じる</button></div>
+    <div class="intro">${INTRO[m.id]}</div>
+    <div class="cols">
+      <div class="box"><h4>担当している仕事</h4><ul>${m.jobs.map(j=>`<li>・${j}</li>`).join('')}</ul></div>
+      <div class="box"><h4>数字</h4><div style="display:grid;gap:10px">${stats}</div></div>
+      <div class="box"><h4>最近の動き</h4><ul>${m.logs.map(l=>`<li>・${l}</li>`).join('')}</ul></div>
+      <div class="box"><h4>成果物</h4><ul>${m.works.map(w=>`<li>・${w}</li>`).join('')}</ul></div>
+    </div>`;
+  room.classList.add('open');
+  room.scrollIntoView({behavior:'smooth', block:'start'});
+}
+document.getElementById('corpGrid').innerHTML = MEMBERS.filter(m=>m.area==='corp').map(cardHTML).join('');
+document.getElementById('persGrid').innerHTML = MEMBERS.filter(m=>m.area==='pers').map(cardHTML).join('');
+</script>
+</body>
+</html>
