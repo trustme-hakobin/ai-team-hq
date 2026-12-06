@@ -29,6 +29,37 @@ body[data-theme="night"] .themeSwitch button{color:#a9b8dd}
 .stage img.bg{width:100%;display:block}
 .stage img.bg.night{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 body[data-theme="night"] .stage img.bg.night{opacity:1}
+.officeMotion{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;--office-cycle:24s}
+.officeMotion .motionNight{opacity:0;transition:opacity 1.2s ease}
+body[data-theme="night"] .officeMotion .motionNight{opacity:1}
+.typingHands{animation:typingVisibility var(--office-cycle) linear infinite}
+.typingHand{animation:keyPress .52s ease-in-out infinite}
+.typingHand:first-child{animation-delay:-.26s}
+.emptyDesk{animation:deskVacancy var(--office-cycle) linear infinite}
+.courierTrip{transform-origin:1458px 833px;animation:courierTrip var(--office-cycle) linear infinite}
+.courierDirection{transform-origin:1458px 833px;animation:courierDirection var(--office-cycle) step-end infinite}
+.courierPoses{transition:filter 1.2s ease}
+body[data-theme="night"] .courierPoses{filter:brightness(.77) saturate(.82)}
+.courierStanding{animation:idlePose var(--office-cycle) step-end infinite}
+.courierWalking{animation:walkingPose var(--office-cycle) step-end infinite}
+.courierStride{animation:stepBounce .42s ease-in-out infinite}
+.courierStepA{animation:alternateStep .42s step-end infinite}
+.courierStepB{animation:alternateStep .42s step-end infinite -.21s}
+@keyframes keyPress{50%{transform:translate(1px,2px)}}
+@keyframes typingVisibility{0%,33.5%,61.5%,100%{opacity:1}34.5%,60.5%{opacity:0}}
+@keyframes deskVacancy{0%,33.5%,61.5%,100%{opacity:0}34.5%,60.5%{opacity:1}}
+@keyframes courierTrip{
+ 0%,33.5%,61.5%,100%{opacity:0;transform:scaleY(.84)}
+ 34.5%,60.5%{opacity:1;transform:scaleY(.93)}
+ 36%,59%{opacity:1;transform:translate(0,0)}
+ 41%,54%{opacity:1;transform:translate(57px,23px)}
+ 46%,49%{opacity:1;transform:translate(58px,75px)}
+}
+@keyframes courierDirection{0%,59%{transform:scaleX(1)}49%{transform:scaleX(-1)}}
+@keyframes idlePose{0%,46%,59%{opacity:1}36%,49%{opacity:0}}
+@keyframes walkingPose{0%,46%,59%{opacity:0}36%,49%{opacity:1}}
+@keyframes stepBounce{50%{transform:translateY(-4px)}}
+@keyframes alternateStep{0%{opacity:1}50%{opacity:0}}
 .floorCircuits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .circuitFlow{
  fill:none;
@@ -190,7 +221,7 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 }
 @media(prefers-reduced-motion:reduce){
  .ovFace{animation:none}
- .floorCircuits{display:none}
+ .floorCircuits,.officeMotion{display:none}
 }
 </style>
 </head>
@@ -213,6 +244,39 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
     <div class="scene">
       <img class="bg" src="assets/day.webp" alt="AIチーム本部（昼）">
       <img class="bg night" src="assets/night.webp" alt="AIチーム本部（夜）">
+      <svg class="officeMotion" viewBox="0 0 2096 1184" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <image id="typingDay" href="assets/day.webp" width="2096" height="1184"/>
+          <image id="typingNight" href="assets/night.webp" width="2096" height="1184"/>
+          <clipPath id="typingLeft"><ellipse cx="1364" cy="678" rx="16" ry="13"/></clipPath>
+          <clipPath id="typingRight"><ellipse cx="1418" cy="704" rx="23" ry="15"/></clipPath>
+          <clipPath id="courierAisle">
+            <path clip-rule="evenodd" d="M0 0H2096V1184H0Z M1205 692L1269 655 1289 642 1370 672 1418 718 1487 732 1487 756 1482 854 1474 862 1357 888 1212 818Z"/>
+          </clipPath>
+        </defs>
+        <g class="typingHands">
+          <g class="typingHand" clip-path="url(#typingLeft)"><use href="#typingDay"/><use class="motionNight" href="#typingNight"/></g>
+          <g class="typingHand" clip-path="url(#typingRight)"><use href="#typingDay"/><use class="motionNight" href="#typingNight"/></g>
+        </g>
+        <g class="emptyDesk">
+          <image href="assets/hakobin-desk-day.webp" x="1170" y="440" width="450" height="448"/>
+          <image class="motionNight" href="assets/hakobin-desk-night.webp" x="1170" y="440" width="450" height="448"/>
+        </g>
+        <g clip-path="url(#courierAisle)">
+          <g class="courierTrip">
+            <ellipse cx="1458" cy="833" rx="54" ry="14" fill="#101b2a" opacity=".24"/>
+            <g class="courierDirection courierPoses">
+              <image class="courierStanding" href="assets/hakobin-stand.webp" x="1348" y="511" width="220" height="322"/>
+              <g class="courierWalking">
+                <g class="courierStride">
+                  <image class="courierStepA" href="assets/hakobin-step-a.webp" x="1348" y="511" width="220" height="322"/>
+                  <image class="courierStepB" href="assets/hakobin-step-b.webp" x="1348" y="511" width="220" height="322"/>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
       <svg class="floorCircuits" viewBox="0 0 1152 651" preserveAspectRatio="none" aria-hidden="true">
         <!-- Only trace circuit segments visible on the floor and desk risers. -->
         <path class="circuitFlow" pathLength="100" style="--duration:3.7s;--delay:-1.5s"
