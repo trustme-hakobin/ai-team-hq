@@ -25,26 +25,43 @@ body[data-theme="night"] .themeSwitch button{color:#a9b8dd}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px}
 .stageWrap{padding:0 14px}
 .stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 18px 44px rgba(10,25,60,.28);max-width:1460px;margin:0 auto}
+.scene{position:relative}
 .stage img.bg{width:100%;display:block}
 .stage img.bg.night{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 body[data-theme="night"] .stage img.bg.night{opacity:1}
-.ov{position:absolute;padding:1.1% 1.3%;overflow:hidden;background:linear-gradient(155deg,rgba(13,28,66,.8),rgba(8,17,44,.74));border:1.5px solid rgba(125,211,252,.85);border-radius:14px;box-shadow:0 16px 32px rgba(6,18,48,.45),0 0 18px rgba(56,189,248,.35),inset 0 0 22px rgba(56,189,248,.12);backdrop-filter:blur(2px);color:#dff2ff}
+#routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.route{fill:none;stroke:currentColor;stroke-width:.24;opacity:.52}
+.routeFlow{stroke-width:.44;stroke-dasharray:26 74;animation:routeFlow var(--duration) linear infinite;animation-delay:var(--delay,0s)}
+.routeFlow,.routeWait{opacity:1;filter:drop-shadow(0 0 3px currentColor)}
+.routeWait{stroke-width:.36;animation:routeWait 1.4s ease-in-out infinite}
+@keyframes routeFlow{from{stroke-dashoffset:26}to{stroke-dashoffset:-74}}
+@keyframes routeWait{50%{opacity:.22}}
+.ponzuBadge{position:absolute;left:46%;top:12%;translate:-50% -50%;z-index:3;width:clamp(34px,6.2%,88px);aspect-ratio:1;border-radius:50%;border:2px solid #bcecff;box-shadow:0 6px 16px rgba(8,26,63,.5),0 0 15px rgba(56,189,248,.65);background:#fcfaf6;object-fit:cover;pointer-events:none}
+.ov{position:absolute;z-index:3;transform:perspective(850px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transform-style:preserve-3d;animation:panelFloat 7s ease-in-out infinite;animation-delay:var(--float-delay,0s);color:#dff2ff}
+.ov::before,.ov::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none}
+.ov::before{transform:translateZ(-25px);background:#132e50;box-shadow:0 30px 34px -7px rgba(6,18,48,.6),0 17px 18px -8px rgba(6,18,48,.4)}
+.ov::after{transform:translateZ(-12px);background:linear-gradient(150deg,#5c9fc9,#214c74 55%,#3f7fa7);border:1px solid #6facce;box-shadow:0 0 0 2px #2a5277}
+.ovFace{position:relative;padding:clamp(9px,1.05vw,16px) clamp(10px,1.2vw,18px);border:1px solid #86cbef;border-radius:14px;background:linear-gradient(155deg,#233f64,#122744 42%,#0b1c37);box-shadow:0 0 16px rgba(56,189,248,.28),inset 0 1px 0 rgba(223,246,255,.3),inset 0 0 22px rgba(56,189,248,.12)}
+body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f3c 48%,#09142b);box-shadow:0 0 20px rgba(56,189,248,.38),inset 0 1px 0 rgba(223,246,255,.26),inset 0 0 22px rgba(56,189,248,.16)}
+@keyframes panelFloat{0%,100%{translate:0 0}50%{translate:0 -7px}}
 .ov h4{font-size:clamp(10px,1.05vw,15px);font-weight:900;margin-bottom:.35em;color:#a5e3ff;text-shadow:0 0 8px rgba(56,189,248,.6)}
 .ov .r{font-size:clamp(9px,.92vw,13.5px);font-weight:700;line-height:1.5;color:#dff2ff;display:flex;justify-content:space-between;gap:6px}
 .ov .r b{font-variant-numeric:tabular-nums;color:#fff}
 .ov .big{font-size:clamp(15px,2vw,30px);font-weight:900;color:#fff;line-height:1.15;text-shadow:0 0 10px rgba(56,189,248,.5)}
 .ov .small{font-size:clamp(8.5px,.85vw,12.5px);font-weight:700;color:#9fc6ee;line-height:1.5}
-#ovTL{left:1.5%;top:3%;width:17.5%}
-#ovTR{left:81%;top:3%;width:17.5%}
-#ovBL{left:1.5%;top:63%;width:16.5%}
-#ovBC{left:32.5%;top:81.5%;width:35%}
+#ovTL{left:2%;top:3.5%;width:17.5%;--tilt-x:-15deg;--tilt-y:20deg}
+#ovTR{right:2%;top:3.5%;width:17.5%;--tilt-x:-15deg;--tilt-y:-20deg;--float-delay:-1.9s}
+#ovBL{left:2%;top:63%;width:16.5%;--tilt-x:15deg;--tilt-y:19deg;--float-delay:-3.6s}
+#ovBC{inset:auto 0 3.5%;width:max(345px,37%);margin-inline:auto;--tilt-x:16deg;--tilt-y:0deg;--float-delay:-5.1s}
+#apprList{display:grid;gap:4px}
 #ovBC .r{justify-content:flex-start}
 #ovBC .r .who{color:#7dd3fc;font-weight:900;flex:none}
-.warnRow{outline:2px solid #f59e0b;border-radius:6px;padding:0 4px}
-.spot{position:absolute;transform:translate(-50%,-100%);background:rgba(255,255,255,.93);border:2px solid #93c5fd;border-radius:12px;padding:4px 9px 5px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 16px rgba(10,25,60,.25);animation:bob 3.4s ease-in-out infinite;z-index:4;white-space:nowrap}
+.warnRow{outline:2px solid #f59e0b;outline-offset:-1px;border-radius:6px;padding:1px 4px}
+.spot{position:absolute;left:var(--compact-x,var(--desk-x));top:var(--compact-y,var(--desk-y));transform:translate(-50%,-100%);background:rgba(255,255,255,.93);border:2px solid #93c5fd;border-radius:12px;padding:4px 9px 5px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 16px rgba(10,25,60,.25);animation:bob 3.4s ease-in-out infinite;z-index:4;white-space:nowrap}
 .spot.pers{border-color:#f9a8d4}
 .spot:hover{transform:translate(-50%,-100%) scale(1.1);z-index:6}
 .spot .nm{font-size:clamp(10px,1vw,14px);font-weight:900;color:#0f2040;display:flex;align-items:center;gap:5px}
+.spot .ponzuThumb{width:1.6em;height:1.6em;border-radius:50%;object-fit:cover;background:#fcfaf6;flex:none}
 .spot .st{font-size:clamp(8px,.78vw,11px);font-weight:700;color:#5a6b8c}
 .dotst{width:8px;height:8px;border-radius:50%;flex:none}
 .dotst.work{background:#2563eb;animation:ping 1.6s ease-out infinite}
@@ -79,10 +96,30 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 .badge.work{background:#2563eb}.badge.done{background:#16a34a}.badge.wait{background:#f59e0b}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
+@media(901px <= width <= 1250px){
+ .spot{padding:3px 6px}
+ .spot[data-desk="claude"]{--compact-y:34.5%}
+ .spot[data-desk="chatgpt"]{--compact-x:11.5%;--compact-y:44%}
+}
 @media(max-width:900px){
- .ov{position:static;width:auto !important;height:auto !important;margin:8px 10px;background:#fff;border:1px solid #dbe3f2;border-radius:12px}
-  .spot .st{display:none}
+ .ov:is(#ovTL,#ovTR,#ovBL,#ovBC){position:static;width:auto;margin:8px 10px;transform:none;animation:none}
+ .ov::before,.ov::after{display:none}
+ .spot .st{display:none}
  .detailCard{flex-direction:column}
+}
+@media(max-width:720px){
+ .spot{padding:2px 5px}
+ .spot[data-desk="ponzu"]{--compact-x:70%;--compact-y:19%}
+ .spot[data-desk="claude"]{--compact-x:15.5%;--compact-y:41%}
+ .spot[data-desk="chatgpt"]{--compact-x:14%;--compact-y:56.5%}
+ .spot[data-desk="codex"]{--compact-x:26%;--compact-y:72%}
+ .spot[data-desk="dot"]{--compact-x:87%;--compact-y:43%}
+ .spot[data-desk="gemini"]{--compact-x:62%;--compact-y:36.5%}
+ .spot[data-desk="ponzu-p"]{--compact-x:72%;--compact-y:62%}
+}
+@media(prefers-reduced-motion:reduce){
+ .ov,.routeFlow,.routeWait{animation:none}
+ .routeFlow{display:none}
 }
 </style>
 </head>
@@ -102,43 +139,67 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 
 <div class="stageWrap">
   <div class="stage" id="stage">
-    <img class="bg" src="assets/day.webp" alt="AIチーム本部（昼）">
-    <img class="bg night" src="assets/night.webp" alt="AIチーム本部（夜）">
-    <svg id="routes" viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2">
-      <defs><filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0.7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <g filter="url(#glow)">
-        <circle r="1.1" fill="#7c6cf0"><animateMotion dur="6.5s" repeatCount="indefinite" path="M50 49 C 40 44, 28 40, 19 38"/></circle>
-        <circle r="1.1" fill="#38bdf8"><animateMotion dur="5.6s" begin="1.4s" repeatCount="indefinite" path="M50 50 C 38 52, 27 54, 18 56"/></circle>
-        <circle r="1.4" fill="#2563eb"><animateMotion dur="2.6s" repeatCount="indefinite" path="M50 52 C 42 60, 35 65, 30 69"/></circle>
-        <circle r="1.2" fill="#2563eb"><animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite" path="M50 52 C 42 60, 35 65, 30 69"/></circle>
-        <circle r="1.1" fill="#6366f1"><animateMotion dur="8.2s" begin="0.8s" repeatCount="indefinite" path="M50 49 C 60 45, 70 42, 79 40"/></circle>
-        <circle r="1.1" fill="#f472b6"><animateMotion dur="7.4s" begin="2.2s" repeatCount="indefinite" path="M50 50 C 62 53, 72 56, 81 59"/></circle>
-        <circle cx="76.5" cy="41.5" r="1.6" fill="#fff" stroke="#f59e0b" stroke-width="0.55"><animate attributeName="r" values="1.6;2.2;1.6" dur="1.4s" repeatCount="indefinite"/></circle>
-      </g>
-    </svg>
-    <div id="spots"></div>
+    <div class="scene">
+      <img class="bg" src="assets/day.webp" alt="AIチーム本部（昼）">
+      <img class="bg night" src="assets/night.webp" alt="AIチーム本部（夜）">
+      <svg id="routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <path id="routeUpperLeft" d="M50 49 C40 44 28 40 19 38" pathLength="100"/>
+          <path id="routeLeft" d="M50 50 C38 52 27 54 18 56" pathLength="100"/>
+          <path id="routeLowerLeft" d="M50 52 C42 60 35 65 30 69" pathLength="100"/>
+          <path id="routeUpperRight" d="M50 49 C60 45 70 42 79 40" pathLength="100"/>
+          <path id="routeRight" d="M50 50 C62 53 72 56 81 59" pathLength="100"/>
+        </defs>
+        <g style="color:#a99bff;--duration:6.5s">
+          <use class="route" href="#routeUpperLeft"/><use class="route routeFlow" href="#routeUpperLeft"/>
+        </g>
+        <g style="color:#7dd3fc;--duration:5.6s;--delay:-1.4s">
+          <use class="route" href="#routeLeft"/><use class="route routeFlow" href="#routeLeft"/>
+        </g>
+        <g style="color:#60a5fa;--duration:2.6s">
+          <use class="route" href="#routeLowerLeft"/><use class="route routeFlow" href="#routeLowerLeft"/>
+        </g>
+        <g style="color:#a5b4fc;--duration:8.2s;--delay:-.8s">
+          <use class="route" href="#routeUpperRight"/><use class="route routeFlow" href="#routeUpperRight"/>
+        </g>
+        <g style="color:#f9a8d4;--duration:7.4s;--delay:-2.2s">
+          <use class="route" href="#routeRight"/><use class="route routeFlow" href="#routeRight"/>
+        </g>
+        <path class="route routeWait" d="M50 51 C61 50 70 46 76.5 41.5" style="color:#ffbd54"/>
+      </svg>
+      <img class="ponzuBadge" src="assets/ponzu.webp" alt="">
+      <div id="spots"></div>
+    </div>
     <div class="ov" id="ovTL">
-      <h4>📊 概況</h4>
-      <div class="r"><span>✅ 完了した指示</span><b>4件</b></div>
-      <div class="r"><span>🔄 稼働中</span><b>6体</b></div>
-      <div class="r"><span>⏳ 承認待ち</span><b>3件</b></div>
-      <div class="r"><span>🏢 AIチーム</span><b>7体</b></div>
+      <div class="ovFace">
+        <h4>📊 概況</h4>
+        <div class="r"><span>✅ 完了した指示</span><b>4件</b></div>
+        <div class="r"><span>🔄 稼働中</span><b>6体</b></div>
+        <div class="r"><span>⏳ 承認待ち</span><b>3件</b></div>
+        <div class="r"><span>🏢 AIチーム</span><b>7体</b></div>
+      </div>
     </div>
     <div class="ov" id="ovTR">
-      <h4>🖥 システム状況</h4>
-      <div class="r"><span>稼働率</span><b>6/7</b></div>
-      <div class="r"><span>ヤマト売上取込</span><b>完了</b></div>
-      <div class="r"><span>DMチェック</span><b>稼働中</b></div>
-      <div class="r"><span>営業リスト</span><b>172社</b></div>
+      <div class="ovFace">
+        <h4>🖥 システム状況</h4>
+        <div class="r"><span>稼働率</span><b>6/7</b></div>
+        <div class="r"><span>ヤマト売上取込</span><b>完了</b></div>
+        <div class="r"><span>DMチェック</span><b>稼働中</b></div>
+        <div class="r"><span>営業リスト</span><b>172社</b></div>
+      </div>
     </div>
     <div class="ov" id="ovBL">
-      <h4>🚚 今日の売上取込</h4>
-      <div class="big">771,725円</div>
-      <div class="small">ヤマト委託費（12/5分）<br>ドライバー別 52人・886行<br>保留 0行</div>
+      <div class="ovFace">
+        <h4>🚚 今日の売上取込</h4>
+        <div class="big">771,725円</div>
+        <div class="small">ヤマト委託費（12/5分）<br>ドライバー別 52人・886行<br>保留 0行</div>
+      </div>
     </div>
     <div class="ov" id="ovBC">
-      <h4>👑 社長室（承認待ち）</h4>
-      <div id="apprList"></div>
+      <div class="ovFace">
+        <h4>👑 社長室（承認待ち）</h4>
+        <div id="apprList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -241,10 +302,10 @@ var FEED=[
 ];
 
 var DESKS={
- ponzu:{x:46,y:7},
+ ponzu:{x:59,y:15},
  duet:{x:27,y:23.5},
- claude:{x:16.5,y:27.5},
- chatgpt:{x:12.5,y:39.5},
+ claude:{x:16.5,y:32.5},
+ chatgpt:{x:12.5,y:41.5},
  codex:{x:24,y:48.5},
  dot:{x:79,y:33.5},
  gemini:{x:67,y:26.5},
@@ -263,8 +324,9 @@ function renderSpots(){
     var d=DESKS[a.id];if(!d)return;
     var b=document.createElement('button');
     b.className='spot'+(a.area==='pers'?' pers':'')+(a.status==='wait'?' wait':'');
-    b.style.left=d.x+'%';b.style.top=d.y+'%';b.style.animationDelay=(i*0.35)+'s';
-    b.innerHTML='<span class="nm"><span class="dotst '+stClass(a)+'"></span>'+(a.id==='ponzu'?'👑 ':'')+a.name+(a.status==='wait'?' ⚠':'')+'</span><span class="st">'+a.role+'・'+stLabel(a)+'</span>';
+    b.dataset.desk=a.id;
+    b.style.setProperty('--desk-x',d.x+'%');b.style.setProperty('--desk-y',d.y+'%');b.style.animationDelay=(i*0.35)+'s';
+    b.innerHTML='<span class="nm"><span class="dotst '+stClass(a)+'"></span>'+(a.id==='ponzu'?'<img class="ponzuThumb" src="assets/ponzu.webp" alt="">👑 ':'')+a.name+(a.status==='wait'?' ⚠':'')+'</span><span class="st">'+a.role+'・'+stLabel(a)+'</span>';
     b.addEventListener('click',function(){showDetail(a.id)});
     box.appendChild(b);
   });
