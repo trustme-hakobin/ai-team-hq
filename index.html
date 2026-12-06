@@ -110,6 +110,7 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
 .flowLine{fill:none;stroke-linecap:round}
 @keyframes dashMove{to{stroke-dashoffset:-30}}
 @keyframes drawIn{to{stroke-dashoffset:0}}
+@keyframes dispatch{0%{stroke-dashoffset:0;opacity:0}6%{opacity:1}62%{opacity:1}72%,100%{stroke-dashoffset:-100;opacity:0}}
 .card{animation:fadeUp .6s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 .card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(15,32,64,.14)}
@@ -337,12 +338,12 @@ function closeRoom(){document.getElementById('modalBg').classList.remove('open')
 document.getElementById('modalBg').addEventListener('click',function(e){if(e.target===this)closeRoom()});
 
 var FLOWSTYLE={
- claude:{color:'#7c6cf0',dash:'2 7',dashDur:'1.5s',pulses:[7.5]},
- chatgpt:{color:'#0ea5a4',dash:'10 6',dashDur:'1.1s',pulses:[6.2,9.4]},
- gemini:{color:'#38bdf8',dash:'4 5',dashDur:'1.3s',pulses:[8.6]},
- duet:{color:'#6366f1',dash:'12 7',dashDur:'1.7s',pulses:[10.5]},
- codex:{color:'#2563eb',dash:'9 6',dashDur:'0.55s',pulses:[2.3,3.9]},
- dot:{color:'#f59e0b',dash:'3 8',dashDur:'2.8s',pulses:[5.8]}
+ claude:{color:'#7c6cf0',packet:'2 98',cycle:'8s'},
+ chatgpt:{color:'#0ea5a4',packet:'2 2 2 94',cycle:'9s'},
+ gemini:{color:'#38bdf8',packet:'1 3 1 95',cycle:'7.5s'},
+ duet:{color:'#6366f1',packet:'3 97',cycle:'10s'},
+ codex:{color:'#2563eb',packet:'7 93',cycle:'2.4s'},
+ dot:{color:'#f59e0b',packet:'',cycle:''}
 };
 function drawFlows(){
   var stage=document.getElementById('stage'),svg=document.getElementById('flowSvg');
@@ -365,23 +366,27 @@ function drawFlows(){
     out+='<path class="flowBase" d="'+d+'"/>';
     if(f.st==='完了'){
       out+='<path class="flowLine" pathLength="1" d="'+d+'" stroke="'+st.color+'" stroke-width="2.5" style="stroke-dasharray:1;stroke-dashoffset:1;animation:drawIn 1.1s ease forwards;animation-delay:'+(0.25+i*0.18)+'s"/>';
-      st.pulses.forEach(function(pd){
-        out+='<circle r="3.5" fill="'+st.color+'" opacity="0.85"><animateMotion dur="'+pd+'s" begin="'+(1.6+i*0.7)+'s" repeatCount="indefinite" path="'+d+'"/></circle>';
-      });
+      out+='<path pathLength="100" d="'+d+'" fill="none" stroke="'+st.color+'" stroke-width="3.5" stroke-linecap="round" opacity="0" style="stroke-dasharray:'+st.packet+';animation:dispatch '+st.cycle+' linear infinite;animation-delay:'+(2+i*1.3)+'s"/>';
+    }else if(f.st==='実行中'){
+      out+='<path class="flowLine" pathLength="100" d="'+d+'" fill="none" stroke="'+st.color+'" stroke-width="4" stroke-linecap="round" opacity="0" style="stroke-dasharray:'+st.packet+';filter:drop-shadow(0 0 5px '+st.color+');animation:dispatch '+st.cycle+' linear infinite"/>';
+      out+='<circle cx="'+x1+'" cy="'+y1+'" r="5" fill="none" stroke="'+st.color+'" stroke-width="2"><animate attributeName="r" values="5;20" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="1.8s" repeatCount="indefinite"/></circle>';
     }else{
-      var w=f.st==='実行中'?3.2:2.6;
-      var glow=f.st==='実行中'?' style="filter:drop-shadow(0 0 5px '+st.color+');stroke-dasharray:'+st.dash+';animation:dashMove '+st.dashDur+' linear infinite"':' style="stroke-dasharray:'+st.dash+';animation:dashMove '+st.dashDur+' linear infinite"';
-      out+='<path class="flowLine" d="'+d+'" stroke="'+st.color+'" stroke-width="'+w+'" opacity="0.9"'+glow+'/>';
-      st.pulses.forEach(function(pd,j){
-        out+='<circle r="'+(f.st==='実行中'?4.5:3.8)+'" fill="'+st.color+'"><animateMotion dur="'+pd+'s" begin="'+(j*1.3+i*0.4)+'s" repeatCount="indefinite" path="'+d+'"/></circle>';
-      });
-      if(f.st==='実行中'){
-        out+='<circle cx="'+x1+'" cy="'+y1+'" r="5" fill="none" stroke="'+st.color+'" stroke-width="2"><animate attributeName="r" values="5;20" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="1.8s" repeatCount="indefinite"/></circle>';
-      }
+      out+='<path class="flowLine waitPath" data-k="'+key+'" d="'+d+'" fill="none" stroke="'+st.color+'" stroke-width="2.2" stroke-dasharray="3 6" opacity="0.75"/>';
     }
     out+='</g>';
   });
   svg.innerHTML=out;
+  svg.querySelectorAll('.waitPath').forEach(function(p){
+    try{
+      var len=p.getTotalLength(),pt=p.getPointAtLength(len*0.84);
+      var ring=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ring.setAttribute('cx',pt.x);ring.setAttribute('cy',pt.y);ring.setAttribute('r','6');
+      ring.setAttribute('fill','#fff');ring.setAttribute('stroke','#f59e0b');ring.setAttribute('stroke-width','2.5');
+      var an=document.createElementNS('http://www.w3.org/2000/svg','animate');
+      an.setAttribute('attributeName','r');an.setAttribute('values','6;8;6');an.setAttribute('dur','1.2s');an.setAttribute('repeatCount','2');
+      ring.appendChild(an);p.parentNode.appendChild(ring);
+    }catch(e){}
+  });
   AIS.forEach(function(a){
     var card=document.getElementById('card-'+a.id);
     var g=svg.querySelector('.flowG[data-t="'+a.id+'"]');
