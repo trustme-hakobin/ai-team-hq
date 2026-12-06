@@ -689,16 +689,16 @@ history.scrollRestoration='manual';
 });
 
 function requestedAgent(){return findAgent(new URLSearchParams(location.search).get('ai'))}
-function showPage(a){
+function showPage(a,prepared){
   visibleAgent=a;
   officePage.hidden=Boolean(a);
   agentPage.hidden=!a;
   document.body.toggleAttribute('data-agent',Boolean(a));
   document.title=a?a.name+'｜AIチーム本部':officeTitle;
-  if(a)renderAgent(a);
+  if(a&&!prepared)renderAgent(a);
 }
-function displayPage(a){
-  showPage(a);
+function displayPage(a,prepared){
+  showPage(a,prepared);
   window.scrollTo(0,a?0:officeScroll);
 }
 function focusPage(){
@@ -759,14 +759,15 @@ function animateApproach(job,agent){
   var dx=travelLens.clientWidth/2-x;
   var dy=travelLens.clientHeight/2-y;
   travelAnimation(job,approachScene,[
-    {offset:0,transform:'translate3d(0,0,0) scale(1)',easing:'cubic-bezier(.40,0,.28,1)'},
-    {offset:.45,transform:'translate3d('+dx+'px,'+dy+'px,0) scale(3.7)'},
-    {offset:1,transform:'translate3d('+dx+'px,'+dy+'px,0) scale(3.7)'}
+    {offset:0,transform:'translate3d(0,0,0) scale(1)',easing:'cubic-bezier(.30,.04,.60,.50)'},
+    {offset:.46,transform:'translate3d('+dx+'px,'+dy+'px,0) scale(7.2)'},
+    {offset:1,transform:'translate3d('+dx+'px,'+dy+'px,0) scale(7.2)'}
   ]);
   travelAnimation(job,approachLayer,[
     {offset:0,opacity:0,easing:'ease-out'},{offset:.055,opacity:1},
-    {offset:.40,opacity:1},{offset:.42,opacity:0},{offset:1,opacity:0}
+    {offset:.39,opacity:1},{offset:.46,opacity:0},{offset:1,opacity:0}
   ]);
+  return true;
 }
 function flyThroughNeurons(job,clock){
   var context=neuralSpace.getContext('2d');
@@ -789,8 +790,8 @@ function flyThroughNeurons(job,clock){
   function draw(){
     var phase=clock.effect.getComputedTiming().progress;
     context.clearRect(0,0,width,height);
-    if(phase!==null&&phase>=.28&&phase<1){
-      var advance=Math.max(0,Math.min(1,(phase-.22)/.72));
+    if(phase!==null&&phase>=.16&&phase<1){
+      var advance=Math.max(0,Math.min(1,(phase-.12)/.88));
       var distance=-620+2800*advance*advance*(3-2*advance);
       var turn=Math.sin(advance*Math.PI*2);
       var bank=-5*turn*degrees;
@@ -842,12 +843,11 @@ function playNeuralFlight(job,clock){
     if(travel!==job)return;
     // A film that arrives during the initial zoom can still take over before the fade.
     var elapsed=clock.currentTime||0;
-    var handoffLimit=job.duration*(job.reverse ? .06 : .23);
+    var handoffLimit=job.duration*(job.reverse ? .035 : .145);
     if(needsFallback&&elapsed>handoffLimit){
       film.pause();
       return;
     }
-    if(needsFallback&&elapsed>90&&film.seekable.length)film.currentTime=elapsed/1000;
     cancelAnimationFrame(job.frame);
     film.hidden=false;
     neuralWorld.setAttribute('data-film','');
@@ -864,12 +864,14 @@ function openPage(){
     focusPage();
     return;
   }
-  var job={duration:3000,reverse:!a,started:document.timeline.currentTime,animations:[]};
+  // Build the incoming detail DOM before the motion starts to avoid rebuilding it mid-flight.
+  if(a)renderAgent(a);
+  var job={duration:3260,reverse:!a,started:document.timeline.currentTime,animations:[]};
   travel=job;
   document.documentElement.classList.add('headTravel');
   travelLens.hidden=false;
   site.inert=true;
-  if(a)animateApproach(job,a);
+  var hasApproach=a?animateApproach(job,a):approachImage.complete&&approachImage.naturalWidth;
 
   // Move a camera through fixed depths. Nearby cells leave the frame before distant ones.
   travelAnimation(job,neuralDeep,[
@@ -878,16 +880,21 @@ function openPage(){
     {transform:'translate3d(0,3%,0) scale(1.32)'}
   ],{easing:'ease-in-out'});
   var world=travelAnimation(job,neuralWorld,[
-    {offset:0,opacity:0},{offset:.28,opacity:0,easing:'ease-in-out'},
-    {offset:.40,opacity:1},{offset:.81,opacity:1,easing:'ease-in-out'},{offset:1,opacity:0}
+    {offset:0,opacity:0},{offset:.16,opacity:0,easing:'cubic-bezier(.40,0,.32,1)'},
+    {offset:.39,opacity:1},{offset:.58,opacity:1,easing:'cubic-bezier(.36,0,.24,1)'},{offset:1,opacity:0}
   ]);
   playNeuralFlight(job,world);
-  if(approachImage.complete&&approachImage.naturalWidth){
+  travelAnimation(job,agentPage,[
+    {offset:0,transform:'scale(1.045)',opacity:.45},
+    {offset:.58,transform:'scale(1.045)',opacity:.45,easing:'cubic-bezier(.22,.61,.36,1)'},
+    {offset:.95,transform:'scale(1)',opacity:1},{offset:1,transform:'scale(1)',opacity:1}
+  ]);
+  if(hasApproach){
     // Neither page needs repainting while the approach or the neural scene covers it.
     travelAnimation(job,site,[
       {offset:0,visibility:'visible',easing:'step-end'},
-      {offset:.06,visibility:'hidden',easing:'step-end'},
-      {offset:.69,visibility:'visible'},
+      {offset:.07,visibility:'hidden',easing:'step-end'},
+      {offset:.56,visibility:'visible'},
       {offset:1,visibility:'visible'}
     ]);
   }
@@ -896,7 +903,7 @@ function openPage(){
   function swapPage(){
     if(travel!==job||swapped)return;
     swapped=true;
-    displayPage(a);
+    displayPage(a,true);
     if(!a)animateApproach(job,previousAgent);
   }
   // Use the same clock for the swap and the reverse path, while the artwork is opaque.
