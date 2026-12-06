@@ -154,7 +154,7 @@ body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f
 .spot{position:absolute;left:var(--compact-x,var(--desk-x));top:var(--compact-y,var(--desk-y));transform:translate(-50%,-100%);background:rgba(255,255,255,.93);border:2px solid #93c5fd;border-radius:12px;padding:4px 9px 5px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 16px rgba(10,25,60,.25);animation:bob 3.4s ease-in-out infinite;z-index:4;white-space:nowrap}
 .spot[data-desk="ponzu"]{translate:clamp(55px,12vw,172px) 55%}
 .spot{text-decoration:none}
-.characterLink{position:absolute;z-index:3;left:var(--desk-x);top:calc(var(--desk-y) - 2%);width:8%;height:12%;transform:translateX(-50%)}
+.characterLink{position:absolute;z-index:3;left:var(--head-x);top:var(--head-y);width:8%;height:13%;transform:translate(-50%,-50%)}
 .spot.pers{border-color:#f9a8d4}
 .spot:hover{transform:translate(-50%,-100%) scale(1.1);z-index:6}
 .spot .nm{font-size:clamp(10px,1vw,14px);font-weight:900;color:#0f2040;display:flex;align-items:center;gap:5px}
@@ -240,10 +240,18 @@ body[data-agent] .legend{display:none}
 .agentStats div{padding:10px 12px;border-radius:10px;background:var(--surface-subtle);min-width:0}
 .agentStats dt{font-size:12px;color:var(--muted);line-height:1.45}
 .agentStats dd{font-size:clamp(18px,2.2vw,24px);font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-html.enterAgent::view-transition-old(root){animation:agentZoom 520ms cubic-bezier(.42,0,.3,1) both;transform-origin:var(--entry-x) var(--entry-y)}
-html.enterAgent::view-transition-new(root){animation:agentReveal 540ms cubic-bezier(.32,.05,.18,1) both}
-@keyframes agentZoom{55%{opacity:1}to{opacity:0;transform:scale(2.35);filter:blur(6px)}}
-@keyframes agentReveal{from{clip-path:circle(2% at var(--entry-x) var(--entry-y));opacity:0}to{clip-path:circle(150% at var(--entry-x) var(--entry-y));opacity:1}}
+html{scrollbar-gutter:stable}
+html.headTravel{overflow:hidden;background:#02040b}
+html.headTravel #site{will-change:transform,filter}
+#headTravelLens{position:fixed;inset:0;z-index:20;touch-action:none}
+#headTravelLens>div{position:absolute;inset:0;opacity:0}
+@property --lens-x{syntax:"<length>";inherits:false;initial-value:0px}
+@property --lens-y{syntax:"<length>";inherits:false;initial-value:0px}
+.headVignette{
+ background:#02040bdb;backdrop-filter:blur(10px);
+ mask-image:radial-gradient(ellipse at var(--lens-x) var(--lens-y),transparent 19%,#0003 38%,#000 76%);
+}
+.headBlackout{background:#02040b}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
 @media(width > 1250px){
@@ -296,6 +304,7 @@ html.enterAgent::view-transition-new(root){animation:agentReveal 540ms cubic-bez
 </style>
 </head>
 <body data-theme="day">
+<div id="site">
 <div class="topbar">
   <div>
     <h1>🏢 AIチーム本部</h1>
@@ -424,6 +433,8 @@ html.enterAgent::view-transition-new(root){animation:agentReveal 540ms cubic-bez
   <div>Web：<a href="https://trustme-hakobin.github.io/ai-team-hq/">AIチーム本部</a>／<a href="https://github.com/trustme-hakobin/ai-team-hq">GitHub</a>／<a href="https://claude.ai">Claude</a>／<a href="https://chatgpt.com">ChatGPT</a>／<a href="https://chatgpt.com/codex/cloud">Codex</a>／<a href="https://gemini.google.com">Gemini</a></div>
   <div>※ このページの文章と数値はAIチーム（Muse／ぽんず）が作成・集計しています。</div>
 </div>
+</div>
+<div id="headTravelLens" aria-hidden="true" hidden><div class="headVignette"></div><div class="headBlackout"></div></div>
 
 <script>
 var POSES={
@@ -522,6 +533,16 @@ var DESKS={
  gemini:{x:65,y:29},
  'ponzu-p':{x:35,y:55}
 };
+var HEADS={
+ ponzu:[46.5,8.2],
+ duet:[26.5,29.5],
+ claude:[15.8,34],
+ chatgpt:[10.8,45.7],
+ codex:[23.1,56.1],
+ dot:[77.6,41.6],
+ gemini:[65.1,33.7],
+ 'ponzu-p':[34.6,63.2]
+};
 var APPROVALS=[
  {who:'Dot',title:'Indeed応募者への返信文を用意',note:'承認すると返信文が確定'},
  {who:'ぽんず',title:'HAKOBIN営業リスト172社（追加分は未送信）',note:'承認すると送信準備へ'},
@@ -553,8 +574,8 @@ function renderSpots(){
     character.href=b.href;
     character.tabIndex=-1;
     character.setAttribute('aria-hidden','true');
-    character.style.setProperty('--desk-x',d.x+'%');
-    character.style.setProperty('--desk-y',d.y+'%');
+    character.style.setProperty('--head-x',HEADS[a.id][0]+'%');
+    character.style.setProperty('--head-y',HEADS[a.id][1]+'%');
     box.appendChild(character);
     box.appendChild(b);
   });
@@ -624,48 +645,131 @@ function renderAgent(a){
 }
 var officePage=document.getElementById('officePage');
 var agentPage=document.getElementById('agentPage');
+var site=document.getElementById('site');
+var scene=document.querySelector('.scene');
+var travelLens=document.getElementById('headTravelLens');
+var vignette=travelLens.querySelector('.headVignette');
+var blackout=travelLens.querySelector('.headBlackout');
 var officeTitle=document.title;
 var officeScroll=0;
 var officeFocus=null;
-var entryTransition=null;
-function showPage(focus){
-  var a=findAgent(new URLSearchParams(location.search).get('ai'));
+var visibleAgent=null;
+var lastHead=null;
+var travel=null;
+history.scrollRestoration='manual';
+
+function requestedAgent(){return findAgent(new URLSearchParams(location.search).get('ai'))}
+function showPage(a){
+  visibleAgent=a;
   officePage.hidden=Boolean(a);
   agentPage.hidden=!a;
   document.body.toggleAttribute('data-agent',Boolean(a));
   document.title=a?a.name+'｜AIチーム本部':officeTitle;
   if(a)renderAgent(a);
-  if(!focus)return;
+}
+function displayPage(a){
+  showPage(a);
   window.scrollTo(0,a?0:officeScroll);
-  var target=a?document.getElementById('agentName'):officeFocus;
+}
+function focusPage(){
+  var target=visibleAgent?document.getElementById('agentName'):officeFocus;
   if(target)target.focus({preventScroll:true});
 }
-function openPage(link){
-  if(entryTransition)entryTransition.skipTransition();
-  if(officePage.hidden||!link.dataset.agentLink||matchMedia('(prefers-reduced-motion: reduce)').matches){
-    showPage(true);
+function rememberHead(event,link){
+  var id=link.dataset.agentLink;
+  var position=HEADS[id];
+  if(link.classList.contains('characterLink')&&event.detail){
+    var box=scene.getBoundingClientRect();
+    position=[100*(event.clientX-box.left)/box.width,100*(event.clientY-box.top)/box.height];
+  }
+  lastHead={id:id,position:position};
+}
+function resetTravel(){
+  if(!travel)return;
+  travel.animations.forEach(function(animation){animation.cancel()});
+  travel=null;
+  site.inert=false;
+  site.style.removeProperty('transform-origin');
+  travelLens.hidden=true;
+  document.documentElement.classList.remove('headTravel');
+}
+function playTravel(job,element,frames,options){
+  var animation=element.animate(frames,{...options,fill:'both'});
+  job.animations.push(animation);
+  return animation;
+}
+function zoomHead(job,agent,reverse){
+  var position=lastHead&&lastHead.id===agent.id?lastHead.position:HEADS[agent.id];
+  var art=scene.getBoundingClientRect();
+  var page=site.getBoundingClientRect();
+  var x=art.left+position[0]*art.width/100;
+  var y=art.top+position[1]*art.height/100;
+  var centerX=travelLens.clientWidth/2;
+  var centerY=travelLens.clientHeight/2;
+  var dx=centerX-x;
+  var dy=centerY-y;
+  var scale=Math.max(20,centerY*2/(art.height*.09));
+  var options={duration:1480,easing:'ease-in',direction:reverse?'reverse':'normal'};
+  site.style.transformOrigin=(x-page.left)+'px '+(y-page.top)+'px';
+  return [
+    playTravel(job,site,[
+      {transform:'translate(0,0) scale(1)',filter:'blur(0px)'},
+      {offset:.54,transform:'translate('+dx*.73+'px,'+dy*.73+'px) scale(3.4)',filter:'blur(.7px)'},
+      {offset:.79,transform:'translate('+dx*.92+'px,'+dy*.92+'px) scale('+scale*.56+')',filter:'blur(1.25px)'},
+      {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',filter:'blur(10px)'}
+    ],options),
+    playTravel(job,vignette,[
+      {opacity:0,'--lens-x':x+'px','--lens-y':y+'px'},
+      {offset:.54,opacity:.68,'--lens-x':(x+dx*.73)+'px','--lens-y':(y+dy*.73)+'px'},
+      {opacity:1,'--lens-x':centerX+'px','--lens-y':centerY+'px'}
+    ],options),
+    playTravel(job,blackout,[{opacity:0},{offset:.68,opacity:0},{offset:.98,opacity:1},{opacity:1}],options)
+  ];
+}
+async function openPage(){
+  resetTravel();
+  var a=requestedAgent();
+  var previousAgent=visibleAgent;
+  if(Boolean(a)===Boolean(previousAgent)||!site.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    displayPage(a);
+    focusPage();
     return;
   }
-  var box=link.getBoundingClientRect();
-  var root=document.documentElement;
-  root.style.setProperty('--entry-x',(box.left+box.width/2)+'px');
-  root.style.setProperty('--entry-y',(box.top+box.height/2)+'px');
-  if(!document.startViewTransition){
-    showPage(true);
-    agentPage.animate([{opacity:0,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}],{duration:300,easing:'ease-out'});
-    return;
+  var job={animations:[]};
+  travel=job;
+  document.documentElement.classList.add('headTravel');
+  travelLens.hidden=false;
+  site.inert=true;
+  var fadeOptions={duration:350,easing:'ease-in-out'};
+  try{
+    if(a){
+      var entering=zoomHead(job,a,false);
+      await Promise.allSettled(entering.map(function(animation){return animation.finished}));
+      if(travel!==job)return;
+      // Swap pages only after the original scene is fully obscured.
+      displayPage(a);
+      var reveal=playTravel(job,blackout,[{opacity:1},{opacity:0}],fadeOptions);
+      entering.forEach(function(animation){animation.cancel()});
+      await Promise.allSettled([reveal.finished]);
+    }else{
+      var hide=playTravel(job,blackout,[{opacity:0},{opacity:1}],fadeOptions);
+      await Promise.allSettled([hide.finished]);
+      if(travel!==job)return;
+      displayPage(a);
+      // Paint the restored scene at normal scale before its zoomed frame is revealed.
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      if(travel!==job)return;
+      var leaving=zoomHead(job,previousAgent,true);
+      hide.cancel();
+      await Promise.allSettled(leaving.map(function(animation){return animation.finished}));
+    }
+  }finally{
+    if(travel===job){
+      resetTravel();
+      focusPage();
+    }
   }
-  root.classList.add('enterAgent');
-  var transition=document.startViewTransition(function(){showPage(true)});
-  entryTransition=transition;
-  // Navigating again can skip the animation before its snapshots are ready.
-  transition.ready.catch(function(){});
-  function finish(){
-    if(entryTransition!==transition)return;
-    entryTransition=null;
-    root.classList.remove('enterAgent');
-  }
-  transition.finished.then(finish,finish);
 }
 document.addEventListener('click',function(event){
   var link=event.target.closest('a[data-agent-link]');
@@ -675,14 +779,12 @@ document.addEventListener('click',function(event){
   if(!officePage.hidden){
     officeScroll=window.scrollY;
     officeFocus=document.querySelector('.spot[data-desk="'+link.dataset.agentLink+'"]');
+    rememberHead(event,link);
   }
   history.pushState(null,'',link.href);
-  openPage(link);
+  openPage();
 });
-window.addEventListener('popstate',function(){
-  if(entryTransition)entryTransition.skipTransition();
-  showPage(true);
-});
+window.addEventListener('popstate',openPage);
 function tick(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n};
   document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
@@ -697,7 +799,7 @@ function applyTheme(){
 document.querySelectorAll('#themeSwitch button').forEach(function(b){
   b.addEventListener('click',function(){themeMode=b.getAttribute('data-m');try{localStorage.setItem('hq-theme',themeMode)}catch(e){}applyTheme();});
 });
-renderSpots();renderPanels();showDetail('ponzu');applyTheme();tick();showPage(false);
+renderSpots();renderPanels();showDetail('ponzu');applyTheme();tick();showPage(requestedAgent());
 setInterval(tick,1000);setInterval(applyTheme,60000);
 </script>
 </body>
