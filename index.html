@@ -46,7 +46,7 @@ header .desc{margin:10px auto 0;max-width:640px;font-size:12.5px;line-height:1.7
 .area-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;margin:4px 0 12px}
 .area-title .tag{font-size:11px;color:#fff;padding:3px 10px;border-radius:999px}
 .tag.corp{background:#2f6fd0}.tag.pers{background:#e07b2a}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:12px}
 .card{background:#fff;border-radius:18px;box-shadow:0 2px 10px rgba(15,32,64,.08);padding:14px 12px 12px;cursor:pointer;transition:transform .15s;position:relative;text-align:center;display:flex;flex-direction:column}
 .cstats{margin-top:auto}
 .log2{columns:2;column-gap:26px}
@@ -103,6 +103,15 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
 #logPanel .logs{columns:2;column-gap:28px}
 .aiCard{display:flex;flex-direction:column}
 .aiCard .stats{margin-top:auto}
+
+.stage{position:relative}
+#flowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible}
+.flowLine{fill:none;stroke:#2563eb;stroke-width:2.5;stroke-dasharray:8 7;opacity:.55;animation:dashMove 0.9s linear infinite}
+@keyframes dashMove{to{stroke-dashoffset:-15}}
+@media(max-width:860px){#flowSvg{display:none}}
+.addrGrid{display:grid;grid-template-columns:1fr 1fr;gap:2px 40px;font-size:13px;line-height:1.9}
+@media(max-width:640px){.addrGrid{grid-template-columns:1fr}}
+.addrGrid b{grid-column:1/-1;margin-top:4px}
 </style>
 </head>
 <body>
@@ -147,7 +156,8 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
         <div class="flow-item"><div class="f1">AIチーム本部サイト</div><div class="f2">Claude 文章 ✓ → ChatGPT 設計 ✓ → <b>ぽんず 実装中</b></div></div>
       </div>
     </div>
-    <div>
+    <div class="stage" id="stage">
+      <svg id="flowSvg"></svg>
       <div class="grid" id="gridTop" style="margin-bottom:6px"></div>
       <div class="area-title"><span class="tag corp">法人</span> 株式会社Trust Me の仕事</div>
       <div class="grid" id="gridCorp"></div>
@@ -163,21 +173,20 @@ footer{text-align:center;color:#7c8da3;font-size:11.5px;line-height:1.8;padding:
 </div>
 <div class="wrap" style="padding-top:2px"><div class="panel">
 <div class="pTitle">🔗 アドレス一覧</div>
-<div style="font-size:13px;line-height:2">
-<b>メールアドレス</b><br>
-・nbasato0509@gmail.com（個人）<br>
-・nbasato0403@gmail.com（個人・サブ）<br>
-・a-nabeshima@trust-me.co.jp（会社・本人）<br>
-・trust-me@trust-me.co.jp（会社・代表）<br>
-・trustme.business@gmail.com（会社・GitHub登録）<br>
-<b>Webサイト</b><br>
-・AIチーム本部（このサイト）<br><a href="https://trustme-hakobin.github.io/ai-team-hq/" target="_blank" rel="noopener">https://trustme-hakobin.github.io/ai-team-hq/</a><br>
-・GitHub（サイトの保管場所）<br><a href="https://github.com/trustme-hakobin/ai-team-hq" target="_blank" rel="noopener">https://github.com/trustme-hakobin/ai-team-hq</a><br>
-・Claude<br><a href="https://claude.ai" target="_blank" rel="noopener">https://claude.ai</a><br>
-・Claude Duet<br><a href="https://claude.ai/duet" target="_blank" rel="noopener">https://claude.ai/duet</a><br>
-・ChatGPT<br><a href="https://chatgpt.com" target="_blank" rel="noopener">https://chatgpt.com</a><br>
-・Codex<br><a href="https://chatgpt.com/codex/cloud" target="_blank" rel="noopener">https://chatgpt.com/codex/cloud</a><br>
-・Gemini<br><a href="https://gemini.google.com" target="_blank" rel="noopener">https://gemini.google.com</a>
+<div class="addrGrid">
+<b>メールアドレス</b>
+<span>・nbasato0509@gmail.com（個人）</span><span>・nbasato0403@gmail.com（個人・サブ）</span>
+<span>・a-nabeshima@trust-me.co.jp（会社・本人）</span><span>・trust-me@trust-me.co.jp（会社・代表）</span>
+<span>・trustme.business@gmail.com（会社・GitHub登録）</span><span></span>
+<b>Webサイト</b>
+<span>・AIチーム本部 <a href="https://trustme-hakobin.github.io/ai-team-hq/" target="_blank" rel="noopener">trustme-hakobin.github.io/ai-team-hq</a></span>
+<span>・GitHub <a href="https://github.com/trustme-hakobin/ai-team-hq" target="_blank" rel="noopener">github.com/trustme-hakobin/ai-team-hq</a></span>
+<span>・Claude <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a></span>
+<span>・Claude Duet <a href="https://claude.ai/duet" target="_blank" rel="noopener">claude.ai/duet</a></span>
+<span>・ChatGPT <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a></span>
+<span>・Codex <a href="https://chatgpt.com/codex/cloud" target="_blank" rel="noopener">chatgpt.com/codex/cloud</a></span>
+<span>・Gemini <a href="https://gemini.google.com" target="_blank" rel="noopener">gemini.google.com</a></span>
+</div>
 </div>
 </div></div>
 <footer>
@@ -294,7 +303,7 @@ function render(){
   var top=document.getElementById('gridTop'),corp=document.getElementById('gridCorp'),pers=document.getElementById('gridPers');
   AIS.forEach(function(a){
     var d=document.createElement('div');d.className='card'+(a.area==='both'?' wide':'');
-    d.innerHTML=cardHTML(a);
+    d.id='card-'+a.id;d.innerHTML=cardHTML(a);
     d.addEventListener('click',function(){openRoom(a)});
     if(a.area==='both')top.appendChild(d);
     else (a.area==='pers'?pers:corp).appendChild(d);
@@ -317,12 +326,36 @@ function openRoom(a){
 }
 function closeRoom(){document.getElementById('modalBg').classList.remove('open')}
 document.getElementById('modalBg').addEventListener('click',function(e){if(e.target===this)closeRoom()});
+
+function drawFlows(){
+  var stage=document.getElementById('stage'),svg=document.getElementById('flowSvg');
+  if(!stage||!svg)return;
+  var src=document.querySelector('#gridTop .card');
+  if(!src){svg.innerHTML='';return}
+  var sr=stage.getBoundingClientRect(),r0=src.getBoundingClientRect();
+  var x0=r0.left-sr.left+r0.width/2,y0=r0.bottom-sr.top-6;
+  var out='';
+  FLOWS.forEach(function(f,i){
+    var t=document.getElementById('card-'+f.to.toLowerCase());
+    if(!t)return;
+    var r=t.getBoundingClientRect();
+    var x1=r.left-sr.left+r.width/2,y1=r.top-sr.top+4;
+    var my=(y0+y1)/2;
+    var d='M '+x0+' '+y0+' C '+x0+' '+my+', '+x1+' '+my+', '+x1+' '+y1;
+    out+='<path class="flowLine" d="'+d+'"/>';
+    out+='<circle r="4.5" fill="#2563eb"><animateMotion dur="'+(2+i*0.35)+'s" repeatCount="indefinite" path="'+d+'"/></circle>';
+  });
+  svg.innerHTML=out;
+}
+window.addEventListener('resize',function(){clearTimeout(window.__fr);window.__fr=setTimeout(drawFlows,150)});
 function tick(){
   var d=new Date();
   document.getElementById('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2);
 }
 setInterval(tick,1000);tick();
 render();
+drawFlows();
+setTimeout(drawFlows,400);
 </script>
 
 </body>
