@@ -29,14 +29,17 @@ body[data-theme="night"] .themeSwitch button{color:#a9b8dd}
 .stage img.bg{width:100%;display:block}
 .stage img.bg.night{position:absolute;inset:0;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
 body[data-theme="night"] .stage img.bg.night{opacity:1}
-#routes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.route{fill:none;stroke:currentColor;stroke-width:.24;opacity:.52}
-.routeFlow{stroke-width:.44;stroke-dasharray:26 74;animation:routeFlow var(--duration) linear infinite;animation-delay:var(--delay,0s)}
-.routeFlow,.routeWait{opacity:1;filter:drop-shadow(0 0 3px currentColor)}
-.routeWait{stroke-width:.36;animation:routeWait 1.4s ease-in-out infinite}
-@keyframes routeFlow{from{stroke-dashoffset:26}to{stroke-dashoffset:-74}}
-@keyframes routeWait{50%{opacity:.22}}
-.ponzuBadge{position:absolute;left:46%;top:12%;translate:-50% -50%;z-index:3;width:clamp(34px,6.2%,88px);aspect-ratio:1;border-radius:50%;border:2px solid #bcecff;box-shadow:0 6px 16px rgba(8,26,63,.5),0 0 15px rgba(56,189,248,.65);background:#fcfaf6;object-fit:cover;pointer-events:none}
+.floorCircuits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.circuitFlow{
+ fill:none;
+ stroke:#fff4c2;
+ stroke-width:4;
+ stroke-linejoin:round;
+ stroke-dasharray:24 76;
+ filter:drop-shadow(0 0 3px #aaffff) drop-shadow(0 0 6px #7be9ff);
+ animation:circuitFlow var(--duration) linear infinite var(--delay);
+}
+@keyframes circuitFlow{from{stroke-dashoffset:24}to{stroke-dashoffset:-76}}
 .ov{position:absolute;z-index:3;color:#dff2ff}
 .ovFace{position:relative;padding:clamp(9px,1.05vw,16px) clamp(10px,1.2vw,18px);border:1px solid #86cbef;border-radius:14px;background:linear-gradient(155deg,#233f64,#122744 42%,#0b1c37);box-shadow:0 0 16px rgba(56,189,248,.28),inset 0 1px 0 rgba(223,246,255,.3),inset 0 0 22px rgba(56,189,248,.12)}
 body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f3c 48%,#09142b);box-shadow:0 0 20px rgba(56,189,248,.38),inset 0 1px 0 rgba(223,246,255,.26),inset 0 0 22px rgba(56,189,248,.16)}
@@ -107,16 +110,16 @@ body[data-theme="night"] .ovFace{background:linear-gradient(155deg,#192f53,#101f
 #ovTL{left:2.4%;top:6.7%;width:19%;--tilt-x:-27deg;--tilt-y:34deg}
 #ovTR{right:2.4%;top:6.7%;width:19%;--tilt-x:-28deg;--tilt-y:-35deg;--shadow-x:-10px;--float-delay:-1.9s}
 #ovBL{left:3%;top:61%;width:18%;--tilt-x:27deg;--tilt-y:32deg;--float-delay:-3.6s}
-#ovBC{inset:auto 0 8.5%;width:max(355px,41%);margin-inline:auto;--tilt-x:33deg;--tilt-y:-17deg;--shadow-x:-6px;--float-delay:-5.1s}
+#ovBC{inset:auto 0 8.5% 22%;width:max(355px,41%);margin-inline:auto;--tilt-x:33deg;--tilt-y:-17deg;--shadow-x:-6px;--float-delay:-5.1s}
 #apprList{display:grid;gap:4px}
 #ovBC .r{justify-content:flex-start}
 #ovBC .r .who{color:#7dd3fc;font-weight:900;flex:none}
 .warnRow{outline:2px solid #f59e0b;outline-offset:-1px;border-radius:6px;padding:1px 4px}
 .spot{position:absolute;left:var(--compact-x,var(--desk-x));top:var(--compact-y,var(--desk-y));transform:translate(-50%,-100%);background:rgba(255,255,255,.93);border:2px solid #93c5fd;border-radius:12px;padding:4px 9px 5px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 6px 16px rgba(10,25,60,.25);animation:bob 3.4s ease-in-out infinite;z-index:4;white-space:nowrap}
+.spot[data-desk="ponzu"]{translate:clamp(55px,12vw,172px) 55%}
 .spot.pers{border-color:#f9a8d4}
 .spot:hover{transform:translate(-50%,-100%) scale(1.1);z-index:6}
 .spot .nm{font-size:clamp(10px,1vw,14px);font-weight:900;color:#0f2040;display:flex;align-items:center;gap:5px}
-.spot .ponzuThumb{width:1.6em;height:1.6em;border-radius:50%;object-fit:cover;background:#fcfaf6;flex:none}
 .spot .st{font-size:clamp(8px,.78vw,11px);font-weight:700;color:#5a6b8c}
 .dotst{width:8px;height:8px;border-radius:50%;flex:none}
 .dotst.work{background:#2563eb;animation:ping 1.6s ease-out infinite}
@@ -151,6 +154,9 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
 .badge.work{background:#2563eb}.badge.done{background:#16a34a}.badge.wait{background:#f59e0b}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
+@media(width > 1250px){
+ .spot[data-desk="claude"]{--compact-y:33%}
+}
 @media(901px <= width <= 1250px){
  #ovBC{width:max(390px,41%)}
  .ovFace{padding-block:8px}
@@ -158,27 +164,32 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
  .ov .r{font-size:clamp(10px,.92vw,13.5px)}
  .ov .small{font-size:clamp(9px,.85vw,12.5px)}
  .spot{padding:3px 6px}
+ .spot[data-desk="duet"]{--compact-x:27.5%;--compact-y:27%}
  .spot[data-desk="claude"]{--compact-y:36.5%}
  .spot[data-desk="chatgpt"]{--compact-x:11.5%;--compact-y:46%}
 }
 @media(max-width:900px){
  .ov:is(#ovTL,#ovTR,#ovBL,#ovBC){position:static;width:auto;margin:8px 10px}
  .spot .st{display:none}
+ .spot[data-desk="ponzu-p"]{--compact-x:39%}
  .detailCard{flex-direction:column}
 }
 @media(max-width:720px){
  .spot{padding:2px 5px}
- .spot[data-desk="ponzu"]{--compact-x:70%;--compact-y:19%}
- .spot[data-desk="claude"]{--compact-x:15.5%;--compact-y:41%}
- .spot[data-desk="chatgpt"]{--compact-x:14%;--compact-y:56.5%}
- .spot[data-desk="codex"]{--compact-x:26%;--compact-y:72%}
+ .spot[data-desk="claude"]{--compact-x:13%;--compact-y:39%}
+ .spot[data-desk="chatgpt"]{--compact-x:13%;--compact-y:54.5%}
+ .spot[data-desk="codex"]{--compact-x:25%;--compact-y:70%}
  .spot[data-desk="dot"]{--compact-x:87%;--compact-y:43%}
  .spot[data-desk="gemini"]{--compact-x:62%;--compact-y:36.5%}
- .spot[data-desk="ponzu-p"]{--compact-x:72%;--compact-y:62%}
+ .spot[data-desk="ponzu-p"]{--compact-x:42%;--compact-y:55%}
+}
+@media(max-width:380px){
+ .spot[data-desk="duet"]{--compact-x:29%;--compact-y:23%}
+ .spot[data-desk="ponzu-p"]{--compact-x:45%}
 }
 @media(prefers-reduced-motion:reduce){
- .ovFace,.routeFlow,.routeWait{animation:none}
- .routeFlow{display:none}
+ .ovFace{animation:none}
+ .floorCircuits{display:none}
 }
 </style>
 </head>
@@ -201,32 +212,25 @@ body[data-theme="night"] .num{background:#16234d;border-color:#26355f}
     <div class="scene">
       <img class="bg" src="assets/day.webp" alt="AIチーム本部（昼）">
       <img class="bg night" src="assets/night.webp" alt="AIチーム本部（夜）">
-      <svg id="routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <path id="routeUpperLeft" d="M50 49 C40 44 28 40 19 38" pathLength="100"/>
-          <path id="routeLeft" d="M50 50 C38 52 27 54 18 56" pathLength="100"/>
-          <path id="routeLowerLeft" d="M50 52 C42 60 35 65 30 69" pathLength="100"/>
-          <path id="routeUpperRight" d="M50 49 C60 45 70 42 79 40" pathLength="100"/>
-          <path id="routeRight" d="M50 50 C62 53 72 56 81 59" pathLength="100"/>
-        </defs>
-        <g style="color:#a99bff;--duration:6.5s">
-          <use class="route" href="#routeUpperLeft"/><use class="route routeFlow" href="#routeUpperLeft"/>
-        </g>
-        <g style="color:#7dd3fc;--duration:5.6s;--delay:-1.4s">
-          <use class="route" href="#routeLeft"/><use class="route routeFlow" href="#routeLeft"/>
-        </g>
-        <g style="color:#60a5fa;--duration:2.6s">
-          <use class="route" href="#routeLowerLeft"/><use class="route routeFlow" href="#routeLowerLeft"/>
-        </g>
-        <g style="color:#a5b4fc;--duration:8.2s;--delay:-.8s">
-          <use class="route" href="#routeUpperRight"/><use class="route routeFlow" href="#routeUpperRight"/>
-        </g>
-        <g style="color:#f9a8d4;--duration:7.4s;--delay:-2.2s">
-          <use class="route" href="#routeRight"/><use class="route routeFlow" href="#routeRight"/>
-        </g>
-        <path class="route routeWait" d="M50 51 C61 50 70 46 76.5 41.5" style="color:#ffbd54"/>
+      <svg class="floorCircuits" viewBox="0 0 1152 651" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Only trace circuit segments visible on the floor and desk risers. -->
+        <path class="circuitFlow" pathLength="100" style="--duration:3.7s;--delay:-1.5s"
+          d="M347 284 L347 326 Q347 330 353 333 L412 363"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:3.1s;--delay:-.7s"
+          d="M178 405 L180 446 Q180 452 186 455 L218 474"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:3.9s;--delay:-2.4s"
+          d="M622 372 L678 351 Q687 347 686 335 L686 317"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:5s;--delay:-.5s"
+          d="M582 401 L582 420 Q582 431 594 436 L613 442 Q623 446 633 440 L668 425"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:5.4s;--delay:-3.7s"
+          d="M552 410 L553 431 Q553 438 560 442 L572 450 Q583 456 571 461 L539 475 Q522 485 506 477 L457 451"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:5.7s;--delay:-2.2s"
+          d="M459 467 L510 495 Q521 503 533 501 Q542 500 550 504 L592 528"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:5.2s;--delay:-.9s"
+          d="M451 499 L471 492 Q479 489 486 495 L559 534 Q572 541 555 550 L534 557"/>
+        <path class="circuitFlow" pathLength="100" style="--duration:4.4s;--delay:-2.6s"
+          d="M715 426 L714 459 Q714 467 706 470 L624 499"/>
       </svg>
-      <img class="ponzuBadge" src="assets/ponzu.webp" alt="">
       <div id="spots"></div>
     </div>
     <div class="ov" id="ovTL">
@@ -361,14 +365,14 @@ var FEED=[
 ];
 
 var DESKS={
- ponzu:{x:59,y:15},
- duet:{x:27,y:23.5},
- claude:{x:16.5,y:32.5},
- chatgpt:{x:12.5,y:41.5},
- codex:{x:24,y:48.5},
- dot:{x:79,y:33.5},
- gemini:{x:67,y:26.5},
- 'ponzu-p':{x:70.5,y:43.5}
+ ponzu:{x:46,y:9},
+ duet:{x:26,y:26},
+ claude:{x:15,y:30},
+ chatgpt:{x:11,y:42},
+ codex:{x:23,y:49},
+ dot:{x:78,y:35},
+ gemini:{x:65,y:29},
+ 'ponzu-p':{x:35,y:55}
 };
 var APPROVALS=[
  {who:'Dot',title:'Indeed応募者への返信文を用意',note:'承認すると返信文が確定'},
@@ -385,7 +389,7 @@ function renderSpots(){
     b.className='spot'+(a.area==='pers'?' pers':'')+(a.status==='wait'?' wait':'');
     b.dataset.desk=a.id;
     b.style.setProperty('--desk-x',d.x+'%');b.style.setProperty('--desk-y',d.y+'%');b.style.animationDelay=(i*0.35)+'s';
-    b.innerHTML='<span class="nm"><span class="dotst '+stClass(a)+'"></span>'+(a.id==='ponzu'?'<img class="ponzuThumb" src="assets/ponzu.webp" alt="">👑 ':'')+a.name+(a.status==='wait'?' ⚠':'')+'</span><span class="st">'+a.role+'・'+stLabel(a)+'</span>';
+    b.innerHTML='<span class="nm"><span class="dotst '+stClass(a)+'"></span>'+(a.id==='ponzu'?'👑 ':'')+a.name+(a.status==='wait'?' ⚠':'')+'</span><span class="st">'+a.role+'・'+stLabel(a)+'</span>';
     b.addEventListener('click',function(){showDetail(a.id)});
     box.appendChild(b);
   });
