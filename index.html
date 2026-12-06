@@ -294,8 +294,7 @@ function cardHTML(a){
    '<span class="badge '+a.status+'">'+a.badge+'</span>'+
    '<div class="cstats">'+stats+'</div>';
   if(a.area==='both'){
-    var flows=FLOWS.map(function(f){return '<span class="flowChip">ぽんず <span class="arr">→</span> '+f.to+'：'+f.task+' <span class="st'+(f.wait?' wait':'')+'">'+f.st+'</span></span>'}).join('');
-    return '<div class="wrow"><div style="flex:1"><div class="bubble">'+a.bubble+' '+dots+'</div></div>'+charaImg(a)+'<div style="flex:1">'+text+'</div></div><div class="flowRow">'+flows+'</div>';
+    return '<div class="wrow"><div style="flex:1"><div class="bubble">'+a.bubble+' '+dots+'</div></div>'+charaImg(a)+'<div style="flex:1">'+text+'</div></div>';
   }
   return '<div class="bubble">'+a.bubble+' '+dots+'</div>'+charaImg(a)+text;
 }
