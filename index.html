@@ -203,7 +203,8 @@ body[data-agent] .legend{display:none}
 .agentToolbar a:hover,.agentToolbar a[aria-current="page"]{background:var(--surface-subtle);border-color:var(--stroke)}
 .agentPage a:focus-visible,.spot:focus-visible{outline:2px solid #3b82f6;outline-offset:3px}
 .agentHero{
- --signal:hsl(var(--agent-hue) 90% 73%);
+ --signal:hsl(var(--agent-hue) 85% 76%);
+ position:relative;isolation:isolate;
  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(210px,.8fr);min-height:310px;border-radius:22px;overflow:hidden;
  background:radial-gradient(ellipse at 84% 48%,#1c4073 0%,#101f43 49%,#09152e 100%);
  border:1px solid #36577b;color:#f1f7ff;box-shadow:0 18px 42px rgba(6,20,51,.25);
@@ -216,12 +217,9 @@ body[data-agent] .legend{display:none}
 .agentRole{color:#c3d7f3;font-size:14px;font-weight:750;margin-top:9px}
 .agentIntro{font-size:14px;line-height:1.8;max-width:42ch;margin-top:16px;color:#dce8f8}
 .agentPortrait{position:relative;isolation:isolate;display:grid;place-items:center;min-height:220px}
-.agentPortrait::before,.agentPortrait::after{content:"";position:absolute;pointer-events:none;z-index:-1}
-.agentPortrait::before{
- inset:0;background:repeating-linear-gradient(0deg,transparent 0 27px,#82caff20 28px 29px),repeating-linear-gradient(90deg,transparent 0 27px,#82caff20 28px 29px);
- mask-image:radial-gradient(ellipse,#000 30%,transparent 76%);
-}
-.agentPortrait::after{width:min(88%,310px);aspect-ratio:1;transform:rotate(-15deg) scaleY(.76);border-radius:50%;border:1px solid #a5dcff80;box-shadow:0 0 0 15px #a5dcff16,0 0 0 34px #a5dcff12,0 0 40px var(--signal),inset 0 0 46px #2868ae;background:radial-gradient(ellipse,#d4edff 0%,#69a3dc75 52%,transparent 72%)}
+.agentPortrait::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.agentNeuralField{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.75;mask-image:linear-gradient(90deg,transparent 13%,#000 86%);pointer-events:none}
+.agentPortrait::after{width:min(88%,265px);aspect-ratio:1;border-radius:50%;opacity:.7;background:radial-gradient(circle,var(--signal),#83bfff64 34%,transparent 70%)}
 .agentPortrait img{width:clamp(86px,35%,142px);height:clamp(105px,16vw,188px);object-fit:cover;object-position:top;border-radius:16px;box-shadow:0 10px 30px #050e2799}
 .agentPortrait.ponzuPortrait img{aspect-ratio:1;height:auto;object-fit:contain}
 .agentGrid{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
@@ -241,17 +239,13 @@ body[data-agent] .legend{display:none}
 .agentStats dt{font-size:12px;color:var(--muted);line-height:1.45}
 .agentStats dd{font-size:clamp(18px,2.2vw,24px);font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 html{scrollbar-gutter:stable}
-html.headTravel{overflow:hidden;background:#02040b}
-html.headTravel #site{will-change:transform,filter}
-#headTravelLens{position:fixed;inset:0;z-index:20;touch-action:none}
-#headTravelLens>div{position:absolute;inset:0;opacity:0}
-@property --lens-x{syntax:"<length>";inherits:false;initial-value:0px}
-@property --lens-y{syntax:"<length>";inherits:false;initial-value:0px}
-.headVignette{
- background:#02040bdb;backdrop-filter:blur(10px);
- mask-image:radial-gradient(ellipse at var(--lens-x) var(--lens-y),transparent 19%,#0003 38%,#000 76%);
-}
-.headBlackout{background:#02040b}
+html.headTravel{overflow:hidden}
+html.headTravel #site.travelCovered{visibility:hidden}
+html.headTravel .stage *,html.headTravel .ticker .track{animation-play-state:paused}
+#headTravelLens{position:fixed;inset:0;z-index:20;touch-action:none;contain:strict}
+#headTravelCanvas,#headApproach{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;will-change:opacity}
+#headApproachScene{position:absolute;will-change:transform}
+#headApproachImage{display:block;width:100%;height:100%}
 .foot{max-width:1460px;margin:16px auto 26px;padding:0 14px;font-size:12px;line-height:1.9;opacity:.85}
 .foot a{color:#2563eb}
 @media(width > 1250px){
@@ -434,7 +428,13 @@ html.headTravel #site{will-change:transform,filter}
   <div>※ このページの文章と数値はAIチーム（Muse／ぽんず）が作成・集計しています。</div>
 </div>
 </div>
-<div id="headTravelLens" aria-hidden="true" hidden><div class="headVignette"></div><div class="headBlackout"></div></div>
+<div id="headTravelLens" aria-hidden="true" hidden>
+  <div id="headApproach"><div id="headApproachScene">
+    <img id="headApproachImage" alt="">
+    <div class="sofaDog"><img src="assets/sofa-dog.webp" alt=""></div>
+  </div></div>
+  <canvas id="headTravelCanvas"></canvas>
+</div>
 
 <script>
 var POSES={
@@ -625,6 +625,7 @@ function renderAgent(a){
   document.getElementById('agentNav').replaceChildren(...links);
   document.getElementById('agentContent').innerHTML=
     '<header class="agentHero" style="--agent-hue:'+a.hue+'">'+
+      '<canvas class="agentNeuralField" aria-hidden="true"></canvas>'+
       '<div class="agentIdentity"><span class="badge '+stClass(a)+'">'+stLabel(a)+'</span>'+
       '<h2 id="agentName" tabindex="-1">'+a.name+'</h2><p class="agentRole">'+agentRole(a)+'</p><p class="agentIntro">'+a.intro+'</p></div>'+
       '<div class="agentPortrait'+(isPonzu(a)?' ponzuPortrait':'')+'"><img src="'+agentPortrait(a)+'" alt=""></div>'+
@@ -642,14 +643,26 @@ function renderAgent(a){
         '<section class="agentPanel"><h3>成果物</h3><ul class="agentList">'+works+'</ul></section>'+
       '</div>'+
     '</div>';
+  var canvas=agentPage.querySelector('.agentNeuralField');
+  if(travel){
+    // Use the current tunnel frame in the revealed page so the visual stays continuous.
+    canvas.width=Math.min(700,travelCanvas.width);
+    canvas.height=Math.round(canvas.width*travelCanvas.height/travelCanvas.width);
+    canvas.getContext('2d').drawImage(travelCanvas,0,0,canvas.width,canvas.height);
+    return;
+  }
+  var field=createNeuralField(canvas,a.hue);
+  if(field)field(.86,.72,.5);
 }
 var officePage=document.getElementById('officePage');
 var agentPage=document.getElementById('agentPage');
 var site=document.getElementById('site');
 var scene=document.querySelector('.scene');
 var travelLens=document.getElementById('headTravelLens');
-var vignette=travelLens.querySelector('.headVignette');
-var blackout=travelLens.querySelector('.headBlackout');
+var travelCanvas=document.getElementById('headTravelCanvas');
+var approachLayer=document.getElementById('headApproach');
+var approachScene=document.getElementById('headApproachScene');
+var approachImage=document.getElementById('headApproachImage');
 var officeTitle=document.title;
 var officeScroll=0;
 var officeFocus=null;
@@ -657,6 +670,9 @@ var visibleAgent=null;
 var lastHead=null;
 var travel=null;
 history.scrollRestoration='manual';
+scene.querySelectorAll('img.bg').forEach(function(image){
+  if(image.decode)image.decode().catch(function(){});
+});
 
 function requestedAgent(){return findAgent(new URLSearchParams(location.search).get('ai'))}
 function showPage(a){
@@ -684,92 +700,263 @@ function rememberHead(event,link){
   }
   lastHead={id:id,position:position};
 }
+function smoothWindow(value,inPoint,outPoint){
+  var t=Math.max(0,Math.min(1,(value-inPoint)/(outPoint-inPoint)));
+  return t*t*(3-2*t);
+}
+function createNeuralField(canvas,hue){
+  var width=canvas.clientWidth;
+  var height=canvas.clientHeight;
+  var ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx||!width||!height)return null;
+
+  // Limit the raster independently of viewport size, especially on HiDPI phones.
+  var density=Math.min(devicePixelRatio||1,1.5,Math.sqrt(480000/(width*height)));
+  canvas.width=Math.round(width*density);
+  canvas.height=Math.round(height*density);
+  ctx.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
+
+  var accent=hue===0?282:hue;
+  var palette=[193,222,accent];
+  var glows=palette.map(function(color){
+    var sprite=document.createElement('canvas');
+    sprite.width=sprite.height=48;
+    var paint=sprite.getContext('2d');
+    var glow=paint.createRadialGradient(24,24,0,24,24,24);
+    glow.addColorStop(0,'#f5ffff');
+    glow.addColorStop(.13,'hsl('+color+' 95% 84% / .98)');
+    glow.addColorStop(.28,'hsl('+color+' 95% 68% / .52)');
+    glow.addColorStop(1,'hsl('+color+' 95% 52% / 0)');
+    paint.fillStyle=glow;
+    paint.fillRect(0,0,48,48);
+    return sprite;
+  });
+  var atmosphere=document.createElement('canvas');
+  atmosphere.width=360;atmosphere.height=240;
+  var air=atmosphere.getContext('2d');
+  var haze=air.createRadialGradient(185,115,12,185,115,230);
+  haze.addColorStop(0,'#37558e');
+  haze.addColorStop(.45,'#172e5b');
+  haze.addColorStop(1,'#0b1735');
+  air.fillStyle=haze;
+  air.fillRect(0,0,360,240);
+  air.globalCompositeOperation='screen';
+  var bloom=air.createRadialGradient(267,59,4,267,59,154);
+  bloom.addColorStop(0,'hsl('+accent+' 52% 41% / .54)');
+  bloom.addColorStop(1,'hsl('+accent+' 50% 30% / 0)');
+  air.fillStyle=bloom;
+  air.fillRect(0,0,360,240);
+
+  // A seeded layout keeps the branches fixed when the camera retraces its path.
+  var seed=117+hue;
+  function random(){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    return seed/4294967296;
+  }
+  var lanes=10;
+  var layers=24;
+  var nodes=[];
+  var branches=[];
+  for(var layer=0;layer<layers;layer++){
+    for(var lane=0;lane<lanes;lane++){
+      var angle=(lane+random()*.72)*Math.PI*2/lanes+Math.sin(layer*.48)*.31;
+      var spread=.78+random()*.36;
+      nodes.push({
+        x:Math.cos(angle)*spread+Math.sin(layer*.36)*.24,
+        y:Math.sin(angle)*spread+Math.cos(layer*.31)*.22,
+        z:layer*106+random()*54,
+        tint:Math.floor(random()*palette.length),
+        size:1+random()*1.35,
+        angle:angle
+      });
+      if(layer===0)continue;
+      var index=nodes.length-1;
+      branches.push({from:index-lanes,to:index,bend:(random()-.5)*.7,pulse:random()});
+      if(random()>.36){
+        branches.push({from:index-lanes,to:layer*lanes+(lane+1)%lanes,bend:(random()-.5)*.9,pulse:random()});
+      }
+    }
+  }
+  var strokeColors=['#75abed46','#83cbfa8a','#b7edffba'];
+  var haloColors=['#5a83db18','#569de929','#75c8ff32'];
+  ctx.lineCap='round';
+  return function drawNetwork(progress,pointX,pointY){
+    var camera=progress*1560;
+    var centerX=(.5+(pointX-.5)*(1-progress)*.48+Math.sin(progress*6.5)*.065)*width;
+    var centerY=(.5+(pointY-.5)*(1-progress)*.48+Math.sin(progress*8.8)*.052)*height;
+    var driftX=Math.sin(camera/290)*.12;
+    var driftY=Math.cos(camera/320)*.1;
+    ctx.drawImage(atmosphere,0,0,width,height);
+    for(var node of nodes){
+      var depth=node.z-camera;
+      node.visible=depth>-95&&depth<1230;
+      if(!node.visible)continue;
+      node.perspective=420/(depth+300);
+      node.px=centerX+(node.x-driftX)*width*.52*node.perspective;
+      node.py=centerY+(node.y-driftY)*height*.56*node.perspective;
+    }
+
+    // Larger neural bodies carry smaller branching fibers toward the outer field.
+    ctx.beginPath();
+    for(var cell of nodes){
+      if(!cell.visible||cell.size<2||cell.perspective<.68)continue;
+      var length=cell.perspective*56;
+      var midX=cell.px+Math.cos(cell.angle)*length*.60;
+      var midY=cell.py+Math.sin(cell.angle)*length*.60;
+      ctx.moveTo(cell.px,cell.py);
+      ctx.quadraticCurveTo(midX+length*.08,midY-length*.18,midX,midY);
+      ctx.lineTo(cell.px+Math.cos(cell.angle+.26)*length,cell.py+Math.sin(cell.angle+.26)*length);
+      ctx.moveTo(midX,midY);
+      ctx.lineTo(cell.px+Math.cos(cell.angle-.29)*length*.94,cell.py+Math.sin(cell.angle-.29)*length*.94);
+      var halo=cell.perspective*49;
+      ctx.globalAlpha=.37;
+      ctx.drawImage(glows[cell.tint],cell.px-halo/2,cell.py-halo/2,halo,halo);
+    }
+    ctx.globalAlpha=1;
+    ctx.strokeStyle='#94befd5c';
+    ctx.lineWidth=1.1;
+    ctx.stroke();
+
+    // Batch filaments into depth layers, then draw the signals moving along them.
+    for(var band=0;band<3;band++){
+      ctx.beginPath();
+      for(var branch of branches){
+        var start=nodes[branch.from];
+        var end=nodes[branch.to];
+        if(!start.visible||!end.visible||Math.min(2,Math.floor(start.perspective*2))!==band)continue;
+        var curveX=(start.px+end.px)/2+(end.py-start.py)*branch.bend;
+        var curveY=(start.py+end.py)/2-(end.px-start.px)*branch.bend;
+        ctx.moveTo(start.px,start.py);
+        ctx.quadraticCurveTo(curveX,curveY,end.px,end.py);
+        if(band===0||branch.pulse>.31)continue;
+        var t=(progress*5+branch.pulse*3)%1;
+        var s=1-t;
+        var x=s*s*start.px+2*s*t*curveX+t*t*end.px;
+        var y=s*s*start.py+2*s*t*curveY+t*t*end.py;
+        var glowSize=7+start.perspective*11;
+        ctx.drawImage(glows[end.tint],x-glowSize/2,y-glowSize/2,glowSize,glowSize);
+      }
+      if(band>0){
+        ctx.lineWidth=2.5+band*2.3;
+        ctx.strokeStyle=haloColors[band];
+        ctx.stroke();
+      }
+      ctx.lineWidth=.65+band*.65;
+      ctx.strokeStyle=strokeColors[band];
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    for(var distant of nodes){
+      if(distant.visible&&distant.perspective<.54)ctx.rect(distant.px,distant.py,1.75,1.75);
+    }
+    ctx.fillStyle='#a6cbff91';
+    ctx.fill();
+    for(var point of nodes){
+      if(!point.visible||point.perspective<.54)continue;
+      var size=4+point.size*point.perspective*11;
+      if(point.px < -size||point.px > width+size||point.py < -size||point.py > height+size)continue;
+      ctx.globalAlpha=Math.min(.94,point.perspective*1.15);
+      ctx.drawImage(glows[point.tint],point.px-size/2,point.py-size/2,size,size);
+    }
+    ctx.globalAlpha=1;
+  };
+}
 function resetTravel(){
   if(!travel)return;
-  travel.animations.forEach(function(animation){animation.cancel()});
+  cancelAnimationFrame(travel.frame);
   travel=null;
   site.inert=false;
-  site.style.removeProperty('transform-origin');
+  site.classList.remove('travelCovered');
+  approachLayer.style.opacity='0';
+  travelCanvas.style.opacity='0';
   travelLens.hidden=true;
   document.documentElement.classList.remove('headTravel');
 }
-function playTravel(job,element,frames,options){
-  var animation=element.animate(frames,{...options,fill:'both'});
-  job.animations.push(animation);
-  return animation;
-}
-function zoomHead(job,agent,reverse){
+function prepareApproach(job,agent){
   var position=lastHead&&lastHead.id===agent.id?lastHead.position:HEADS[agent.id];
   var art=scene.getBoundingClientRect();
-  var page=site.getBoundingClientRect();
   var x=art.left+position[0]*art.width/100;
   var y=art.top+position[1]*art.height/100;
-  var centerX=travelLens.clientWidth/2;
-  var centerY=travelLens.clientHeight/2;
-  var dx=centerX-x;
-  var dy=centerY-y;
-  var scale=Math.max(20,centerY*2/(art.height*.09));
-  var options={duration:1480,easing:'ease-in',direction:reverse?'reverse':'normal'};
-  site.style.transformOrigin=(x-page.left)+'px '+(y-page.top)+'px';
-  return [
-    playTravel(job,site,[
-      {transform:'translate(0,0) scale(1)',filter:'blur(0px)'},
-      {offset:.54,transform:'translate('+dx*.73+'px,'+dy*.73+'px) scale(3.4)',filter:'blur(.7px)'},
-      {offset:.79,transform:'translate('+dx*.92+'px,'+dy*.92+'px) scale('+scale*.56+')',filter:'blur(1.25px)'},
-      {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',filter:'blur(10px)'}
-    ],options),
-    playTravel(job,vignette,[
-      {opacity:0,'--lens-x':x+'px','--lens-y':y+'px'},
-      {offset:.54,opacity:.68,'--lens-x':(x+dx*.73)+'px','--lens-y':(y+dy*.73)+'px'},
-      {opacity:1,'--lens-x':centerX+'px','--lens-y':centerY+'px'}
-    ],options),
-    playTravel(job,blackout,[{opacity:0},{offset:.68,opacity:0},{offset:.98,opacity:1},{opacity:1}],options)
-  ];
+  job.pointX=x/job.width;
+  job.pointY=y/job.height;
+  job.dx=job.width/2-x;
+  job.dy=job.height/2-y;
+  var night=document.body.dataset.theme==='night';
+  var image=scene.querySelector(night?'.bg.night':'.bg');
+  if(!image.complete||!image.naturalWidth)return;
+  job.hasApproach=true;
+  approachImage.src=image.currentSrc;
+  approachLayer.style.background=night?'#070d24':'#e9eef7';
+  approachScene.style.left=art.left+'px';
+  approachScene.style.top=art.top+'px';
+  approachScene.style.width=art.width+'px';
+  approachScene.style.height=art.height+'px';
+  approachScene.style.transformOrigin=(x-art.left)+'px '+(y-art.top)+'px';
 }
-async function openPage(){
+function openPage(){
   resetTravel();
   var a=requestedAgent();
   var previousAgent=visibleAgent;
-  if(Boolean(a)===Boolean(previousAgent)||!site.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(Boolean(a)===Boolean(previousAgent)||matchMedia('(prefers-reduced-motion: reduce)').matches){
     displayPage(a);
     focusPage();
     return;
   }
-  var job={animations:[]};
+  var job={pointX:.5,pointY:.5,frame:0};
   travel=job;
   document.documentElement.classList.add('headTravel');
   travelLens.hidden=false;
+  job.width=travelLens.clientWidth;
+  job.height=travelLens.clientHeight;
   site.inert=true;
-  var fadeOptions={duration:350,easing:'ease-in-out'};
-  try{
-    if(a){
-      var entering=zoomHead(job,a,false);
-      await Promise.allSettled(entering.map(function(animation){return animation.finished}));
-      if(travel!==job)return;
-      // Swap pages only after the original scene is fully obscured.
+  var draw=createNeuralField(travelCanvas,(a||previousAgent).hue);
+  if(!draw){
+    resetTravel();
+    displayPage(a);
+    focusPage();
+    return;
+  }
+  if(a)prepareApproach(job,a);
+  var previousFrame;
+  var travelTime=0;
+  var swapped=false;
+  function frame(now){
+    // A delayed frame must not make the camera jump forward.
+    if(previousFrame!==undefined)travelTime+=Math.min(now-previousFrame,40);
+    previousFrame=now;
+    var elapsed=Math.min(1,travelTime/2050);
+    var progress=a?elapsed:1-elapsed;
+    var cover=smoothWindow(progress,.20,.43)*(1-smoothWindow(progress,.71,1));
+    var swapReady=a?progress>=.54:progress<=.54;
+    if(!swapped&&swapReady){
+      // The lit neural scene covers the layout change in either direction.
       displayPage(a);
-      var reveal=playTravel(job,blackout,[{opacity:1},{opacity:0}],fadeOptions);
-      entering.forEach(function(animation){animation.cancel()});
-      await Promise.allSettled([reveal.finished]);
-    }else{
-      var hide=playTravel(job,blackout,[{opacity:0},{opacity:1}],fadeOptions);
-      await Promise.allSettled([hide.finished]);
-      if(travel!==job)return;
-      displayPage(a);
-      // Paint the restored scene at normal scale before its zoomed frame is revealed.
-      await new Promise(requestAnimationFrame);
-      await new Promise(requestAnimationFrame);
-      if(travel!==job)return;
-      var leaving=zoomHead(job,previousAgent,true);
-      hide.cancel();
-      await Promise.allSettled(leaving.map(function(animation){return animation.finished}));
+      if(!a)prepareApproach(job,previousAgent);
+      swapped=true;
     }
-  }finally{
-    if(travel===job){
+    // Scale just the flat illustration while the UI dissolves into the lens.
+    var approach=job.hasApproach&&approachImage.complete&&approachImage.naturalWidth&&progress<.43?
+      smoothWindow(progress,0,.045):0;
+    if(approach>0){
+      var move=smoothWindow(progress,0,.43);
+      approachScene.style.transform='translate('+job.dx*move+'px,'+job.dy*move+'px) scale('+(1+3.1*move)+')';
+    }
+    approachLayer.style.opacity=approach;
+    site.classList.toggle('travelCovered',cover===1||approach===1);
+    travelCanvas.style.opacity=cover;
+    if(cover>0){
+      var camera=smoothWindow(progress,.1,.96);
+      var centering=1-smoothWindow(progress,.17,.43);
+      draw(camera,.5+(job.pointX-.5)*centering,.5+(job.pointY-.5)*centering);
+    }
+    if(elapsed<1){
+      job.frame=requestAnimationFrame(frame);
+    }else{
       resetTravel();
       focusPage();
     }
   }
+  job.frame=requestAnimationFrame(frame);
 }
 document.addEventListener('click',function(event){
   var link=event.target.closest('a[data-agent-link]');
@@ -785,6 +972,12 @@ document.addEventListener('click',function(event){
   openPage();
 });
 window.addEventListener('popstate',openPage);
+window.addEventListener('resize',function(){
+  if(!travel)return;
+  resetTravel();
+  displayPage(requestedAgent());
+  focusPage();
+});
 function tick(){
   var d=new Date(),p=function(n){return (n<10?'0':'')+n};
   document.getElementById('clock').textContent=p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds());
@@ -794,6 +987,11 @@ function applyTheme(){
   var h=new Date().getHours();
   var night=(themeMode==='night')||(themeMode==='auto'&&(h>=18||h<6));
   document.body.setAttribute('data-theme',night?'night':'day');
+  var image=scene.querySelector(night?'.bg.night':'.bg');
+  if(!travel&&approachImage.src!==image.src){
+    approachImage.src=image.src;
+    if(approachImage.decode)approachImage.decode().catch(function(){});
+  }
   document.querySelectorAll('#themeSwitch button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-m')===themeMode)});
 }
 document.querySelectorAll('#themeSwitch button').forEach(function(b){
